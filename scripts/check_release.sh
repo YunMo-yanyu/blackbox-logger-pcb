@@ -31,3 +31,4 @@ if n!=1:raise SystemExit('Review KiCad SVG canvas before release')
 p.write_text(s)
 END
 /usr/bin/python3 scripts/audit.py "$tmp/audit.xml" | tee reports/Hardware-audit.txt
+/usr/bin/python3 scripts/layout_metrics.py | tee reports/Layout-C.txt

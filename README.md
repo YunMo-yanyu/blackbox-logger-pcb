@@ -1,4 +1,4 @@
-# Blackbox Rev B · UART / 经典 CAN 记录板
+# Blackbox Rev C · UART / 经典 CAN 记录板
 
 一块 **49.9 × 37.5 mm** 的四层板。左下插 microSD，下边接串口和 CAN，右边接 USB-C。上边的无线模组天线伸出板外 6 mm，含天线的外廓为 **49.9 × 43.5 mm**，不含卡片、线束和插拔空间。
 
@@ -10,10 +10,10 @@
 |---|---|
 | 修改电路和布局 | [KiCad 工程](hardware/Blackbox.kicad_pro)；将整个 hardware 目录一起保留 |
 | 手机上看电路 | [矢量原理图](outputs/Blackbox-Schematic.pdf) · [装配位号图](outputs/Assembly-Top.svg) · [焊盘与正面丝印](outputs/Solder-Top.svg) |
-| 备料 | [47 个板上器件的 BOM](outputs/BOM.csv)；**另备 1 个 2.54 mm 两针跳线帽**，见下文 |
+| 备料 | [57 个板上器件的 BOM](outputs/BOM.csv)，不需跳线帽 |
 | 设计依据与限制 | [布板与选型](docs/Engineering.md) · [首板装配和验收](docs/Bringup.md) |
 | 复查 | [ERC](reports/ERC.txt) · [DRC 与网表一致性](reports/DRC.txt) · [独立读回检查](reports/Hardware-audit.txt) · [钻孔](reports/Drill.txt) |
-| 核对试制输出 | [裸板 Gerber 与钻孔](outputs/prototype-fab/)；不是经过板厂 CAM 审核的量产资料 |
+| 核对试制输出 | [嘉立创裸板下单参数](docs/JLC-Prototype.md) · [仅 Gerber 与钻孔 ZIP](outputs/Blackbox-RevC-JLC-OSP-Gerber.zip)；不是经过板厂 CAM 审核的量产资料 |
 
 ## 接线和供电
 
@@ -24,13 +24,19 @@
 | J1 · GH1.25 / 4P | **5V · GND · TX · RX** | TX、RX 以记录板为准，3.3 V TTL，不能接 RS-232 或 5 V 逻辑 |
 | J2 · GH1.25 / 2P | **L · H** | 经典 CAN，只听不发，不提供 ACK，没有 120 Ω 终端，不带地线 |
 
-**J5 选电源：断开两路电源后，只配一个跳线帽。** 顶视从左到右是 GH、IN、USB。日常用 **GH–IN（1–2）** 从 J1 取电；只有 USB 线时改为 **IN–USB（2–3）**，用于烧录或轻载验证。跳线帽不在贴装 BOM 里，可选 [Samtec SNT-100-BK-G](https://www.samtec.com/products/snt) 或同规格。没装帽时两种输入都不会正常给板供电。
+**两路稳压 5 V 可同时接入，自动优先用 GH。** J1 从 D1 防反接后送入 U5；USB-C 经 U6 单独限流后接 U5 备用输入。GH 电压足够时优先从 GH 取电，GH 拔掉后可切至已接通的 USB。USB 数据由插口 VBUS 单独控制，不必换跳线或先写固件。
 
-两档都能走 USB 数据。正电源靠机械选择分开，**各端地仍相连**。不允许同时短接三针，不要带电移动帽。不要让一端串口驱动另一块已掉电的板。J2 必须与被监听总线共享参考地，通常通过 J1 的 GND；USB 档也一样。不能保证共地时不要接 J2。
+- **只用 USB**：用供电能力已确认、有保护的数据口，先做烧录和轻载验证。U6 支路限流门限估算约 351–449 mA，标称 397 mA；这不是 USB 主机授权电流，也不是整口峰值保证。枚举前不能默认有 500 mA。
+- **写卡并开无线**：优先接 J1。切换有间断，电容不保证写卡不断电；计划拔线前请停止写卡。两路正电源有反向电流阻断，但仍有漏电和瞬态，**地线共用**。只接稳压 4.75–5.25 V，不接 12 V 或 24 V。
+- **地线和信号**：不要让一端串口驱动另一块已掉电的板。J2 必须与总线共参考地，通常通过 J1 的 GND，即使使用 USB 供电也不能省去。不能保证共地时不要接 J2。
 
 - **达妙 MC02**：按 P13 原理图 1→1、2→2、3→3、4→4，对应 5 V、GND、主板 RX、主板 TX。P13 针号不是线束目视顺序，务必先核线序与实板版本。MC02 的可控 5 V 输出与其他接口共享 2 A，不是串口独占。
-- **USB-C 烧录**：选好 J5，用数据线接电脑；按住 BOOT，点按 RESET，松开 BOOT。烧录后松开 BOOT 再点 RESET。原生 USB Serial/JTAG，不是 U 盘。若未枚举，保留 TP1–TP4 的 UART0 恢复途径。
+- **USB-C 烧录**：用数据线接电脑；按住 BOOT，点按 RESET，松开 BOOT。烧录后松开 BOOT 再点 RESET。原生 USB Serial/JTAG，不是 U 盘。若未枚举，保留 TP1–TP4 的 UART0 恢复途径。
 - **无线及有线读数**：硬件接口是 2.4 GHz Wi-Fi、BLE 和 USB 全速串行通道，不是蓝牙经典 SPP。USB 端可以在后续固件中承载与无线相同的日志和实时数据协议；复位或进入下载模式会打断会话。
+
+## 与 Rev B 的差别
+
+保持外形、插口、按键和安装孔的位置。用自动切换取代手动选择；重排 USB 保护和回流，重布降压区及反馈取样；将无线模组中央地焊盘内的热孔移至焊盘外，不要求盘中孔树脂填充。器件由 47 件增至 57 件。USB 两个插向中较大的布线长度差从 1.461 降至 0.973 mm；**不代表两个方向都变好**。详见[几何对照与设计依据](docs/Engineering.md)、[旧版读回](reports/Layout-B.txt)、[本版读回](reports/Layout-C.txt)。
 
 ## 开发与复核
 
@@ -42,7 +48,7 @@
 bash scripts/check_release.sh
 ```
 
-脚本先验证当前 CAD 文件，不会重画板；通过后会覆盖 reports 和 outputs 中的同名导出物。静态检查还会对照 Rev B 的引脚、器件值、网络、参考层和文件清单，修改设计后应同步审核这些约束。要单独核查：
+脚本先验证当前 CAD 文件，不会重画板；通过后会覆盖 reports 和 outputs 中的同名导出物。静态检查还会对照 Rev C 的引脚、器件值、网络、参考层和文件清单，修改设计后应同步审核这些约束。要单独核查：
 
 ```bash
 cd hardware

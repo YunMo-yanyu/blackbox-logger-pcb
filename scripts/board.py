@@ -43,7 +43,7 @@ for ref,d in components.items():
         s=d['nets'][num]
         if s is not None:pad.SetNet(net(s))
         elif s is None:
-            pin_name={'J3.9':'CD-A','J3.10':'CD-B','J4.A8':'SBU1','J4.B8':'SBU2','U4.3':'D2+','U4.7':'D2-','U1.18':'IO0','U3.5':'Vref'}[key]
+            pin_name={'J3.9':'CD-A','J3.10':'CD-B','J4.A8':'SBU1','J4.B8':'SBU2','U4.3':'D2+','U4.7':'D2-','U1.18':'IO0','U3.5':'Vref','U6.4':'FAULT_N'}[key]
             pad.SetNet(net('unconnected-('+ref+'-'+pin_name+'-Pad'+num+')'))
         pads[key]=xy(pad.GetPosition());nets[key]=s
     assert set(d['nets'])=={a.GetNumber() for a in f.Pads() if a.GetNumber()}
@@ -74,7 +74,7 @@ exec((Path(__file__).parent/'routes.py').read_text())
 B.BuildConnectivity();k.ZONE_FILLER(B).Fill(B.Zones());k.SaveBoard(str(HW/(NAME+'.kicad_pcb')),B)
 conf=json.loads(Path('/usr/share/kicad/template/kicad.kicad_pro').read_text())
 conf['meta']['filename']=NAME+'.kicad_pro'
-conf['board']['design_settings']['rules']={'min_clearance':0.17,'min_track_width':0.17,'min_via_diameter':0.55,'min_through_hole_diameter':0.2,'min_copper_edge_clearance':0.3,'min_hole_clearance':0.2,'min_hole_to_hole':0.25,'min_silk_clearance':0.1,'min_text_height':0.65,'min_text_thickness':0.1}
+conf['board']['design_settings']['rules']={'min_clearance':0.17,'min_track_width':0.17,'min_via_diameter':0.55,'min_through_hole_diameter':0.2,'min_copper_edge_clearance':0.3,'min_hole_clearance':0.2,'min_hole_to_hole':0.254,'min_silk_clearance':0.15,'min_text_height':0.65,'min_text_thickness':0.1}
 conf['net_settings']['classes']=[dict(name='Default',clearance=.17,track_width=.2,via_diameter=.60,via_drill=.3,wire_width=6,bus_width=12)]
 conf['net_settings']['meta']['version']=4
 conf['sheets']=[[sch_id,'Root']]
