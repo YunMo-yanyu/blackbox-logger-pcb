@@ -1,8 +1,8 @@
 # 封装库和归属
 
-工程内符号为本项目按手册定义；独立符号表和封装表均使用 KiCad 项目相对路径。PCB 中已嵌入封装，原理图中已嵌入符号。厂商资料不在包内。J3、J4 包含按外形图绘制的简化 STEP，仅用于预览，非模具或干涉判定依据；其余模型按 KiCad 10 标准路径引用。
+工程内符号为本项目按手册定义；独立符号表和封装表均使用 KiCad 项目相对路径。PCB 中已嵌入封装，原理图中已嵌入符号。厂商资料不在包内。J3、J4、L1 包含按外形图绘制的简化 STEP，仅用于预览，非模具或干涉判定依据；其余模型按 KiCad 10 标准路径引用。
 
-硬件目录内的 Blackbox.pretty 是 [KiCad 官方 footprint 库](https://gitlab.com/kicad/libraries/kicad-footprints) 中 22 个封装的本地快照，加上按讯普图独立绘制的卡座，原作者为 KiCad Libraries Contributors，沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 及 [KiCad 电路设计例外](https://www.kicad.org/libraries/license/index.html)。本说明和库内修改按相同库条款保留。原库及文件名见 scripts/design.py 的原库名及 origin 字段，冻结步骤在 scripts/freeze.py。库许可不自动改变整个电路设计的授权方式。
+硬件目录内的 Blackbox.pretty 是 [KiCad 官方 footprint 库](https://gitlab.com/kicad/libraries/kicad-footprints) 中 18 个封装的本地快照，加上按讯普及顺络图纸独立绘制的卡座和电感，原作者为 KiCad Libraries Contributors，沿用 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 及 [KiCad 电路设计例外](https://www.kicad.org/libraries/license/index.html)。本说明和库内修改按相同库条款保留。原库及文件名见 scripts/design.py 的原库名及 origin 字段，冻结步骤在 scripts/freeze.py。库许可不自动改变整个电路设计的授权方式。
 
 相较于本机 KiCad 标准库的改动：
 
@@ -16,10 +16,15 @@
 
 工程使用 KiCad 10.0.8。scripts/design.py 是器件和连接定义，schematic.py 生成原理图，board.py 调用 routes.py 写入明确走线与保留图案。局部辅助线使用过路径搜索后固定为显式线段。脚本会覆盖源图，若要重建请在副本上进行：先运行 /usr/bin/python3 scripts/schematic.py，再 /usr/bin/python3 scripts/board.py，最后 bash scripts/check_release.sh。已编辑源图时只运行最后一步，勿重新生成。检查脚本不重绘预览。
 
-显式重建封装时，先用 scripts/freeze.py 读取 KiCad 10 标准库，再用 scripts/tf_footprint.py 补自制卡座。请使用已随工程冻结的版本，避免库更新导致差异。scripts/envelopes.py 可用 CadQuery 重建本地预览模型；scripts/render.sh 配合 KiCad 标准 STEP 库和 Inkscape 重绘正背面与铜层图。孔槽、外伸和装配公差仍以器件正式图纸和实物为准。
+显式重建封装时，先用 scripts/freeze.py 读取 KiCad 10 标准库，再用 scripts/tf_footprint.py 和 scripts/sunlord_footprint.py 重建卡座和电感。请使用已随工程冻结的版本，避免库更新导致差异。scripts/envelopes.py 可用 CadQuery 重建本地预览模型；scripts/render.sh 配合 KiCad 标准 STEP 库和 Inkscape 重绘正背面与铜层图；scripts/change_map.py 的接口图需要 Noto Sans CJK SC 字体。孔槽、外伸和装配公差仍以器件正式图纸和实物为准。
 
 可选验证：`scripts/mechanical.py` 使用 CadQuery 和 sexpdata，设置 KICAD10_3DMODEL_DIR 指向 KiCad 官方 STEP 根目录后运行。所有实装模型的姿态直接取自 PCB。以 XY 外包矩形排除相距 1.20 mm 及以上的对，其余交给 OCC 计算实体间距。此法不替代量规、焊点、壳体和装插检查。
 
 本次在空目录中只复制冻结库、模型及脚本，重新生成并执行检查，见 reports/Rebuild.txt。原理图、符号库、实装 BOM 逐字节相同；KiCad 新建 PCB 对象有随机 UUID，导出顺序和时间可能变化。若需独立比较，安装 Gerbonara 和 Shapely 2 后运行 `python3 scripts/compare_rebuild.py /path/to/rebuilt-copy`。按极性合并图元，弧线多边形近似，在 1 nm 网格上比较，单层覆盖异或差异阈值 0.00001 mm²；非二进制相等或制造保证。只用已审查导出的原始 Gerber 包。
 
 参考沿革：沿用旧版从 [OpenLog Artemis](https://github.com/sparkfun/OpenLog_Artemis) 借鉴的卡电源分域思路，保留接口旁保护。ESP32-S3 原生 USB 的引脚、阻值、检测和启动均按本版厂商资料重新确定，而不是照搬其他开发板。主工程和制板包不包含第三方固件。
+
+
+## Rev G 与 F 版对照
+
+参考 [Rev F 源码 7bc98ed](https://github.com/YunMo-yanyu/blackbox-logger-pcb/tree/7bc98ed23c8a0f4328cb1234fc1749ff6e9b560f)。工程根目录运行 `/usr/bin/python3 scripts/verify_delta.py /path/to/RevF`，传入含 hardware 和 scripts 的旧版目录；见 reports/Delta-F-G.txt。比较的是元件原点、层别、方向、焊盘网络、显式走线与过孔，不声称覆铜边界逐像素相同。背面装饰沿用原有图元，未改变原素材权利。新增 L1 本地简化 STEP 为 4.00 × 4.00 × 1.80 mm 包络，按[顺络图纸](Interfaces.md)绘制。

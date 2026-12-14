@@ -40,7 +40,7 @@ def geom(file,dx=-120,dy=123.5):
 if __name__=='__main__':
     root=Path(__file__).resolve().parents[1]
     ref=Path(sys.argv[1])
-    print('Rev F / source-only regeneration vs. issued KiCad document exports')
+    print('Rev G / source-only regeneration vs. issued KiCad document exports')
     print('Symbol library, schematic and BOM (exact binary comparison)')
     for name in ['hardware/Blackbox.kicad_sch','hardware/Blackbox.kicad_sym','outputs/BOM.csv']:
         assert (root/name).read_bytes()==(ref/name).read_bytes();print(name,'identical')

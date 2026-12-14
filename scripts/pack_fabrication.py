@@ -4,7 +4,7 @@ import zipfile,csv
 out=ROOT/'outputs'; fab=out/'prototype-fab'
 parts=sorted(fab.glob('*.gbr'))+sorted(fab.glob('*.drl'))
 assert len(parts)==11
-with zipfile.ZipFile(out/'Blackbox-RevF-JLC-OSP-Gerber.zip','w',zipfile.ZIP_DEFLATED) as z:
+with zipfile.ZipFile(out/'Blackbox-RevG-JLC-OSP-Gerber.zip','w',zipfile.ZIP_DEFLATED) as z:
     for item in parts:z.write(item,arcname=item.name)
 with zipfile.ZipFile(z.filename) as z:
     assert not z.testzip() and all(z.read(p.name)==p.read_bytes() for p in parts)
@@ -14,4 +14,4 @@ with (out/'Assembly-Stages.csv').open('w',encoding='utf-8-sig',newline='') as f:
         if d['mpn']=='—':continue
         stage='DNP' if d.get('dnp') else 'Fit'
         w.writerow([stage,r,d['val'],d['mpn'],d['fp'],*d['xy'],d['note']])
-print('Gerber archive: 11 files, exact readback. R13 DNP; all others fitted in one stage.')
+print('Gerber archive: 11 files, exact readback. All 63 BOM parts fitted, including R13, R24 and R25.')

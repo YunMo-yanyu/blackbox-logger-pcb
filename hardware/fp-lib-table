@@ -1,4 +1,4 @@
 (fp_lib_table
   (version 7)
-  (lib (name "Blackbox")(type "KiCad")(uri "${KIPRJMOD}/Blackbox.pretty")(options "")(descr "KiCad standard footprints, Rev F snapshot"))
+  (lib (name "Blackbox")(type "KiCad")(uri "${KIPRJMOD}/Blackbox.pretty")(options "")(descr "KiCad standard footprints, Rev G snapshot"))
 )

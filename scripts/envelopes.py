@@ -45,3 +45,12 @@ for x in (-4.325,4.325):
  for y,b in [(3.63,1.27),(-.55,1.10)]:add(box(x,y,.305,.30,b,2.79,.07),steel)
 for x in (-2.89,2.89):add(cq.Workplane('XY').circle(.25).extrude(1.45).translate((x,3.13,-.95)),dark)
 save('HRO')
+# Fig.2 / nominal 4 x 4, max height 1.80, 3.30 x 0.95 terminations, gap 2.10.
+# Local inspection envelope, deliberately not identified as manufacturer's STEP.
+assembly=cq.Assembly(name='Sunlord-SWPA4018S')
+for x in [-1.525,1.525]:
+ add(box(x,0,.05,.95,3.30,.10,.045),steel)
+add(box(0,0,.37,4,4,.54,.28),(.16,.17,.18))
+add(box(0,0,.95,3.94,3.94,.62,.32),(.24,.24,.25))
+add(box(0,0,1.53,4,4,.54,.28),(.19,.20,.21))
+save('SWPA4018S')

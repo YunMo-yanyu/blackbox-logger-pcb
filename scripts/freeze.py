@@ -61,4 +61,4 @@ for d in components.values():
         prefix,rest=txt.split('(fp_text user',1)
         txt=prefix+'(fp_text user'+rest.replace('(at 0 -1.65 0)','(at 0 0 0)').replace('(size 1 1)','(size 0.44 0.44)').replace('(thickness 0.15)','(thickness 0.08)')
     (dest/(n+'.kicad_mod')).write_text(txt)
-(HW/'fp-lib-table').write_text('(fp_lib_table\n  (version 7)\n  (lib (name "Blackbox")(type "KiCad")(uri "${KIPRJMOD}/Blackbox.pretty")(options "")(descr "KiCad standard footprints, Rev F snapshot"))\n)\n')
+(HW/'fp-lib-table').write_text('(fp_lib_table\n  (version 7)\n  (lib (name "Blackbox")(type "KiCad")(uri "${KIPRJMOD}/Blackbox.pretty")(options "")(descr "KiCad standard footprints, Rev G snapshot"))\n)\n')

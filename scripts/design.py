@@ -1,4 +1,4 @@
-"""Blackbox Rev F: component master. Dimensions in mm, angles CCW, origin NW."""
+"""Blackbox Rev G: component master. Dimensions in mm, angles CCW, origin NW."""
 from pathlib import Path
 import uuid
 ROOT=Path(__file__).resolve().parents[1]
@@ -23,8 +23,8 @@ add('U2','TLV62569DBVR','TLV62569DBVR','Package_TO_SOT_SMD:SOT-23-5',(23.0, 28.5
     'Buck','https://www.ti.com/lit/ds/symlink/tlv62569.pdf','DBV / 5 pins, not P variant')
 
 add('U3','SN65HVD230DR','SN65HVD230DR','Package_SO:SOIC-8_3.9x4.9mm_P1.27mm',(35.3, 27.35, -90),
-    {'1': '+3V3', '2': 'GND', '3': '+3V3', '4': 'CAN_RX', '5': None, '6': 'CAN_L', '7': 'CAN_H', '8': '+3V3'},
-    'CAN','https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf','230 only: Rs HIGH must keep receiver active')
+    {'1': 'CAN_TX', '2': 'GND', '3': '+3V3', '4': 'CAN_RX', '5': None, '6': 'CAN_L', '7': 'CAN_H', '8': 'CAN_STB'},
+    'CAN','https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf','Rs direct GPIO36. Firmware listen-only by default; no hardware TX gate.')
 
 add('J1','GH 1.25 / 4P','SM04B-GHS-TB(LF)(SN)','Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal',(21.975, 40.2, 0),
     {'1': '+5V_IN', '2': 'GND', '3': 'TX', '4': 'RX', 'MP': 'GND'},
@@ -54,9 +54,9 @@ add('D6','PESD5V0U1BA','PESD5V0U1BA','Diode_SMD:D_SOD-323',(24.86, 33.75, -90),
     {'1': 'GND', '2': 'RX'},
     'ESD1','https://www.umw-ic.com/static/pdf/ea096b4569a7723c33b147887e252158.pdf','UMW only, 5V bidirectional 3.5 pF max. SOD-323.')
 
-add('L1','2.2uH','SRN4018-2R2M','Inductor_SMD:L_Bourns-SRN4018',(20.525, 24.1, 180),
+add('L1','2.2uH','SWPA4018S2R2MT','Blackbox:L_Sunlord_SWPA4018S',(20.55, 24.1, 180),
     {'1': 'SW', '2': '+3V3'},
-    'L','https://www.bourns.com/docs/product-datasheets/srn4018.pdf','Bourns semi-shielded')
+    'L','https://www.sunlordinc.com/uploads/files/20221122/SWPA%20series%20of%20SMD%20Power%20Inductor.pdf','Sunlord SWPA4018S2R2MT / 2.2 uH +/-20%, height 1.8 max; dedicated 1.1 x 3.7 lands')
 
 add('C1','100nF','GRM188R71C104KA01D','Capacitor_SMD:C_0603_1608Metric',(11.13, 3.04, 180),
     {'1': '+3V3', '2': 'GND'},
@@ -136,8 +136,8 @@ add('R12','100k','RC0603FR-07100KL','Resistor_SMD:R_0603_1608Metric',(26.6, 26.3
 
 add('R13','1k','RC0603FR-071KL','Resistor_SMD:R_0603_1608Metric',(27.4, 33, 90),
     {'1': 'TX', '2': 'LOG_TX'},
-    'R','','DNP receive-only. Fit 1k only for optional 3.3 V TX to a powered peer.')
-components['R13']['dnp']=True
+    'R','','1k series, fitted. 3.3 V TTL to powered input only; no isolation.')
+
 
 add('R14','1k','RC0603FR-071KL','Resistor_SMD:R_0603_1608Metric',(29.2, 33, 90),
     {'1': 'RX', '2': 'UART_IN'},
@@ -247,6 +247,14 @@ add('C24','100nF','GRM188R71C104KA01D','Capacitor_SMD:C_0603_1608Metric',(34.755
     {'1': '+3V3', '2': 'GND'},
     'C','','16 V X7R')
 
+add('R24','10k','RC0603FR-0710KL','Resistor_SMD:R_0603_1608Metric',(31.145,21.1,180),
+    {'1': '+3V3', '2': 'CAN_TX'},
+    'R','','10k passive idle bias, not TX gating. 1%, 0603')
+
+add('R25','10k','RC0603FR-0710KL','Resistor_SMD:R_0603_1608Metric',(38.40,17.41,180),
+    {'1': '+3V3', '2': 'CAN_STB'},
+    'R','','10k standby reset bias. Direct IO36 low in active use, high in USB suspend. 1%, 0603')
+
 add('R33','68k','RC0603FR-0768KL','Resistor_SMD:R_0603_1608Metric',(26.35, 23.83, -90),
     {'1': 'VIN', '2': 'BUCK_EN'},
     'R','','1%, 0603')
@@ -256,7 +264,7 @@ add('C25','1uF','GRM188R71A105KA61D','Capacitor_SMD:C_0603_1608Metric',(24.65, 2
     'C','','10 V X7R')
 
 add('U1','ESP32-S3-WROOM-1-N8','ESP32-S3-WROOM-1-N8','RF_Module:ESP32-S3-WROOM-1',(22.8, 6.75, 0),
-    {'1': 'GND', '2': '+3V3', '3': 'EN', '4': 'VBUS_SNS', '5': None, '6': None, '7': 'SD_EN', '8': None, '9': None, '10': None, '11': None, '12': None, '13': 'DM_IO', '14': 'DP_IO', '15': None, '16': None, '17': 'SD_DO', '18': 'SCK_SRC', '19': 'SD_DI', '20': 'SD_CS', '21': None, '22': 'LOG_TX', '23': 'LOG_RX', '24': 'CAN_RX', '25': None, '26': None, '27': 'BOOT', '28': None, '29': None, '30': None, '31': 'USB_GRANT', '32': None, '33': None, '34': None, '35': None, '36': 'U0_RX', '37': 'U0_TX', '38': None, '39': None, '40': 'GND', '41': 'GND'},
+    {'1': 'GND', '2': '+3V3', '3': 'EN', '4': 'VBUS_SNS', '5': None, '6': None, '7': 'SD_EN', '8': None, '9': None, '10': None, '11': None, '12': None, '13': 'DM_IO', '14': 'DP_IO', '15': None, '16': None, '17': 'SD_DO', '18': 'SCK_SRC', '19': 'SD_DI', '20': 'SD_CS', '21': None, '22': None, '23': 'LOG_RX', '24': 'CAN_RX', '25': 'CAN_TX', '26': None, '27': 'BOOT', '28': 'LOG_TX', '29': 'CAN_STB', '30': None, '31': 'USB_GRANT', '32': None, '33': None, '34': None, '35': None, '36': 'U0_RX', '37': 'U0_TX', '38': None, '39': None, '40': 'GND', '41': 'GND'},
     'WROOM','https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf','Onboard antenna, 8 MB quad flash; no PSRAM, not 1U')
 
 add('D7','B140HW','B140HW-7','Diode_SMD:D_SOD-123',(5.64, 9.26, 90),

@@ -6,5 +6,7 @@ mkdir -p previews
 kicad-cli pcb render --width 1900 --height 1570 --side top --rotate 12,0,-8 --zoom .696 --background opaque --quality high -o previews/Blackbox-3D-front.png hardware/Blackbox.kicad_pcb
 kicad-cli pcb render --width 1900 --height 1570 --side bottom --rotate 9,0,5 --zoom .700 --background opaque --quality high -o previews/Blackbox-3D-back.png hardware/Blackbox.kicad_pcb
 
-/usr/bin/python3 scripts/copper_overview.py hardware/Blackbox.kicad_pcb previews/Blackbox-RevF-Copper-View.svg F
-inkscape previews/Blackbox-RevF-Copper-View.svg -o previews/Blackbox-RevF-Copper-View.png
+/usr/bin/python3 scripts/copper_overview.py hardware/Blackbox.kicad_pcb previews/Blackbox-RevG-Copper-View.svg G
+inkscape previews/Blackbox-RevG-Copper-View.svg -o previews/Blackbox-RevG-Copper-View.png
+/usr/bin/python3 scripts/change_map.py
+inkscape previews/Blackbox-RevG-Changes.svg -o previews/Blackbox-RevG-Changes.png
