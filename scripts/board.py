@@ -12,7 +12,7 @@ def line(a,b,layer=k.Edge_Cuts,w=.05):
 def label(s,x,y,h=.75,back=False,rot=0):
     t=k.PCB_TEXT(B); t.SetText(s); t.SetLayer(k.B_SilkS if back else k.F_SilkS)
     t.SetTextSize(k.VECTOR2I(MM(h*.89),MM(h)));t.SetTextThickness(MM(max(.115,h*.16)));t.SetTextAngleDegrees(rot);t.SetPosition(pt(x,y));t.SetMirrored(back);B.Add(t)
-outline=[(0,0),(W,0),(W,13.15),(48.85,14.20),(48.85,27.45),(W,28.50),(W,H),(0,H),(0,0)]
+outline=[(0,0),(W,0),(W,H),(0,H),(0,0)]
 for a,b in zip(outline,outline[1:]):line(a,b)
 N={};pads={};nets={};fps={}
 def net(n):
@@ -45,7 +45,7 @@ for ref,d in components.items():
         s=d['nets'][num]
         if s is not None:pad.SetNet(net(s))
         elif s is None:
-            pin_name=CH_NAMES[int(num)-1] if ref=='U4' else {'J3.9':'CD','J4.A8':'SBU1','J4.B8':'SBU2','U1.14':'IO19','U9.1':'NC','U3.5':'Vref','U6.4':'FAULT_N'}[key]
+            pin_name=S3_NAMES[int(num)-1] if ref=='U1' else {'J3.9':'CD','J4.A8':'SBU1','J4.B8':'SBU2','U9.1':'NC','U3.5':'Vref','U6.4':'FAULT_N'}[key]
             pad.SetNet(net('unconnected-('+ref+'-'+pin_name+'-Pad'+num+')'))
         pads[key]=xy(pad.GetPosition());nets[key]=s
     assert set(d['nets'])=={a.GetNumber() for a in f.Pads() if a.GetNumber()}

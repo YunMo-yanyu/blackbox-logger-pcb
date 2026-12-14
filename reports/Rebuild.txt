@@ -1,0 +1,18 @@
+Rev F / source-only regeneration vs. issued KiCad document exports
+Symbol library, schematic and BOM (exact binary comparison)
+hardware/Blackbox.kicad_sch identical
+hardware/Blackbox.kicad_sym identical
+outputs/BOM.csv identical
+Gerber: polarity-aware union / difference. Curves polygonized, 1 nm Boolean grid. Not a CAM signoff.
+Blackbox-B_Cu.gbr covered area 1631.577637 mm^2; XOR 0.0000071384 mm^2
+Blackbox-B_Mask.gbr covered area 21.518068 mm^2; XOR 0.0000000000 mm^2
+Blackbox-B_Silkscreen.gbr same payload except timestamps
+Blackbox-Edge_Cuts.gbr same payload except timestamps
+Blackbox-F_Cu.gbr covered area 1423.048653 mm^2; XOR 0.0000028840 mm^2
+Blackbox-F_Mask.gbr covered area 260.884481 mm^2; XOR 0.0000000444 mm^2
+Blackbox-F_Silkscreen.gbr covered area 38.039648 mm^2; XOR 0.0000005819 mm^2
+Blackbox-In1_Cu.gbr covered area 1744.379128 mm^2; XOR 0.0000000000 mm^2
+Blackbox-In2_Cu.gbr covered area 1702.136654 mm^2; XOR 0.0000000000 mm^2
+Blackbox-NPTH.drl same payload except timestamps
+Blackbox-PTH.drl same payload except timestamps
+PASS: regenerated source-only copy, including both drills and all 9 plot layers.

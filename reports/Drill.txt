@@ -1,5 +1,5 @@
 Drill report for Blackbox.kicad_pcb
-Created on 2026-12-14T10:45:02
+Created on 2026-12-14T12:36:33
 
 Copper Layer Stackup:
     =============================================================
@@ -12,10 +12,10 @@ Copper Layer Stackup:
 Drill file 'Blackbox-PTH.drl' contains
     plated through holes:
     =============================================================
-    T1  0.300mm  0.0118"  (165 holes))
+    T1  0.300mm  0.0118"  (130 holes))
     T2  0.600mm  0.0236"  (4 holes)  (with 4 slots)
 
-    Total plated holes count 169
+    Total plated holes count 134
 
 
 Drill file 'Blackbox-NPTH.drl' contains

@@ -1,39 +1,31 @@
-# Blackbox · Rev E
+# Blackbox Rev F
 
-一块记录 UART 和经典 CAN 的小板。数据写入 microSD；电脑用同一根 USB-C 线供电、烧录、看实时数据、取日志。接外部 5 V 时还可用 ESP32-C3 的 Wi-Fi / BLE。这里是硬件工程，未附固件、电脑端程序或已验证的样机。
+一块被动数据记录板。ESP32-S3 从 UART 和经典 CAN 接收数据，microSD 存储。左侧 USB-C 可用于 ROM 烧录；有线读日志、实时数据和 Wi-Fi / BLE 需要另写固件。仓库只放硬件。
 
-**首焊先留空 R13、R25。** R13 是预留的串口发送电阻，本版只收不发。R25 等 CH9101U 用 USB 配置并回读确认后再焊。成品不用跳线或切换开关。详见 [装配与首次配置](docs/Assembly.md)。
-
-丝印 **B** 是 BOOT，**RST** 是 RESET。USB 与 TF 卡座用按图绘制的外形模型；下图不是实物照。
+**这是 EVT 验证样板，未做实物测试。** KiCad 10.0.8 的 ERC、DRC、未连接和原理图一致性均为 0。这个结果不代表普通电脑口冷启动、USB 挂起、插拔切换或任意 SD 卡写入已经通过测试。
 
 ![正面](previews/Blackbox-3D-front.png)
-
-## 接线
-
-从元件面看，两个 GH 插口朝自己。两个插口都是 JST GH 1.25 mm，侧插。
-
-| 接口 | 从左到右 | 用法 |
-|:--|:--|:--|
-| J1 UART | 5V / GND / TX / RX | 接 MC02 P13。USB 单供电时不接第 1 脚；接地和 RX。TX 为预留。 |
-| J2 CAN | L / H | 只监听，板上不加终端；与总线用 J1.2 共地。 |
-| J4 USB-C | USB 2.0 数据线 | 电脑须接受 500 mA 配置并保持端口唤醒。充电线不能代替数据线。 |
-
-GH 的 5 V 优先。USB 供电时不启用无线，要求固件据此限制负载。若仅 USB 供电，电脑挂起、撤销配置或拔线会切断主电源。切换时能否保持写卡要在样机上验证。
-
 ![背面](previews/Blackbox-3D-back.png)
+
+## 与 Rev E 的区别
+
+- 裸板 42.50 × 43.50 mm，宽少 7.40 mm，包围矩形面积减少 14.8%。天线向上伸出 6 mm，实装模型连左侧 USB 金属口约 42.96 × 49.50 mm，不含线、卡或公差。两个安装孔换位，原底座不能直接套用。
+- ESP32-S3-WROOM-1-N8 的 D−/D+ 直连 USB-C，不需要 CH9101U、桥配置或再焊 R25。下载口和应用 USB 共用一套 PHY。
+- 双肖特基自动合路，保留 Buck 和 USB 限流。两支路都可用时，压降后的电压较高者供电，接近时可能分流。不是固定 GH 优先，也不是无缝切换。
+- 实装 77 → 60 件；除阻容后 24 → 22 件。移除 USB 桥、两只串口跨域门和 TPS2116，增加第二只 B140HW 及分立使能控制；模组成本随采购变化。R13 仍不装。
+
+## 接口
+
+从元件面看，GH 接口朝自己。J1 从左到右为 **5V / GND / TX / RX**（收发方向按本板），J2 为 **L / H**。被动串口只接对端 3.3 V TTL TX 到本板 RX，并共地。用电脑单线供电时不接 J1 的 5V，仍要从 J1 的 GND 接被测系统参考地。J2 不带地、无隔离、无 120 Ω 终端；仅接已正确终端的经典 CAN 网络。
+
+**首次烧录**：用数据线连接电脑。必要时按住 B，点按并松开 RST，再松开 B；在电脑上选择新出现的 ESP32-S3 下载口。ROM 下载不依赖应用，也不依赖授权 GPIO。USB 供电时先禁无线、卡默认断电；日志读取和实时流需要后续固件，不能把待写卡直接共享给主机。
 
 ## 文件
 
-- [KiCad 10 工程](hardware/Blackbox.kicad_pro) · [原理图 PDF](outputs/Blackbox-Schematic.pdf) · [铜层走线图](previews/Blackbox-RevE-Copper-View.png)
-- [非阻容成本明细](outputs/BOM-Cost-No-RC.csv) · [报价与替换说明](docs/Cost.md)
-- [采购 BOM](outputs/BOM.csv) · [分阶段装配表](outputs/Assembly-Stages.csv) · [位号图](outputs/Assembly-Top.svg)
-- [仅裸板的 Gerber / 钻孔包](outputs/Blackbox-RevE-JLC-OSP-Gerber.zip) · [制板前检查](docs/JLC-Prototype.md)
-- [原理、功耗与机械尺寸](docs/Engineering.md) · [首板验收清单](docs/Bringup.md) · [封装与图案来源](docs/Libraries.md)
+- [KiCad 工程](hardware/Blackbox.kicad_pro) · [原理图源文件](hardware/Blackbox.kicad_sch) · [原理图 PDF](outputs/Blackbox-Schematic.pdf) · [布线图](previews/Blackbox-RevF-Copper-View.png)
+- [实装 BOM](outputs/BOM.csv) · [装配清单，含 DNP](outputs/Assembly-Stages.csv) · [位号图](outputs/Assembly-Top.svg)
+- [设计依据、功耗和接口](docs/Engineering.md) · [装配与首板验收](docs/Bringup.md) · [封装、复查与重建](docs/Libraries.md)
+- [硬件检查](reports/Hardware-audit.txt) · [几何](reports/Layout-F.txt) · [模型](reports/Mechanical.txt) · [重建比对](reports/Rebuild.txt)
 
-板框 **49.9 × 43.5 mm**。天线向外伸 6 mm；与 Rev D 的三个固定孔位置相同，卡座和 USB‑C 位置有变。原生 USB Serial/JTAG 已改为独立 USB 转 UART0，使用 ROM 串口下载模式，不是 U 盘。
+[Rev F Gerber 压缩包](outputs/Blackbox-RevF-JLC-OSP-Gerber.zip) 包含 9 个图形文件及 2 份钻孔文件，仅供样板 CAM 审核。无锡膏层，不含采购和贴装资料。未提交厂家或下单。请先读 [首板验收](docs/Bringup.md)。
 
-## 检查记录
-
-KiCad 10.0.8 静态检查：ERC、DRC、未连接和原理图/PCB 一致性均为 0 项。详见 [交叉复核](reports/Peer.txt)、[电路与制板数据](reports/Hardware-audit.txt)、[走线几何](reports/Layout-E.txt)。在带 pcbnew Python 绑定的 KiCad 10 环境用 `bash scripts/check_release.sh` 可重新检查当前文件并导出制板数据，脚本不覆盖 KiCad 源图。
-
-这是供试制验证的候选版。单线工作、电源切换、写卡丢帧、射频和温升均未实测，没有下单。

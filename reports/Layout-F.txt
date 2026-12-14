@@ -1,0 +1,29 @@
+BLACKBOX Rev F  /  Geometry read back from saved PCB
+SHA256: 3946968df0c7e128f35560ae15e8c37ddfa7ef6fad1b27244cef0b6d7b9b2e65
+Units: mm. Not simulated or measured electrical performance.
+USB copper lengths: U1 pin center to J4 (excludes 22 ohm resistor body).
+No package, via barrel, field, connector-contact or transmission-line delay model.
+J4.A6 D+: 8.151  |  connector to ESD: 4.684
+J4.A7 D-: 7.199  |  connector to ESD: 3.066
+A orientation: absolute trace mismatch 0.952
+J4.B6 D+: 5.650  |  connector to ESD: 2.183
+J4.B7 D-: 6.317  |  connector to ESD: 2.183
+B orientation: absolute trace mismatch 0.667
+Maximum of the two orientation mismatches: 0.952
+CAN_L end-to-end length: 9.4197
+CAN_H end-to-end length: 9.4197
+Center spacing at clamp signal pads: 1.100
+D4.1 ground pad to nearest GND via: 0.890; vias <=0.90: 1
+D5.1 ground pad to nearest GND via: 0.870; vias <=0.90: 1
+SW switch-node track length 3.312; segments 1
+U2.4 to C4.1 direct pad-center distance: 1.752
+L1.2 to C5.1 direct pad-center distance: 3.502
+U3.3 to C7.1 direct pad-center distance: 2.267
+J3.4 to C8.1 direct pad-center distance: 2.375
+U1.2 to C1.1 direct pad-center distance: 2.163
+U8.1 to C22.1 direct pad-center distance: 1.895
+U9.5 to C24.1 direct pad-center distance: 1.993
+U1 power pad track widths: [0.5, 0.59]
+USB, card and CAN L2 copper: 22835 samples at center and +/-0.10, +/-0.20 lateral offsets; 0 misses.
+Sense-side via isolated from L3 pour; C5-side tap connected to L3. B.Cu dedicated route: 9.528
+PASS  Rev F geometry limits. Confirm stackup, ESD and full-speed operation on hardware.

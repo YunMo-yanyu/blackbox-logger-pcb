@@ -26,11 +26,11 @@ import re
 from pathlib import Path
 p=Path('outputs/Assembly-Top.svg')
 s=p.read_text()
-s,n=re.subn(r'width="[^"]+mm" height="[^"]+mm" viewBox="[^"]+"','width="51.9mm" height="57mm" viewBox="-1 -7 51.9 57"',s,count=1)
+s,n=re.subn(r'width="[^"]+mm" height="[^"]+mm" viewBox="[^"]+"','width="44.5mm" height="57mm" viewBox="-1 -7 44.5 57"',s,count=1)
 if n!=1:raise SystemExit('Review KiCad SVG canvas before release')
 p.write_text(s)
 END
 /usr/bin/python3 scripts/audit.py "$tmp/audit.xml" | tee reports/Hardware-audit.txt
-/usr/bin/python3 scripts/layout_metrics.py | tee reports/Layout-E.txt
+/usr/bin/python3 scripts/layout_metrics.py | tee reports/Layout-F.txt
 
 /usr/bin/python3 scripts/pack_fabrication.py

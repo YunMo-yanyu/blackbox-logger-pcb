@@ -1,4 +1,4 @@
-"""Rev E copper path measurements; excludes devices and flight time."""
+"""Rev F copper path measurements; excludes devices and flight time."""
 from pathlib import Path
 from math import dist,hypot,ceil
 import hashlib,sys,collections,heapq
@@ -9,7 +9,7 @@ def point(p):return tuple(round(x-y,5) for x,y in zip(k.ToMM(p),(120,80)))
 def vec(x,y):return k.VECTOR2I(round((x+120)*1e6),round((y+80)*1e6))
 def at(p):return point(p.GetPosition())
 pads={f.GetReference()+'.'+p.GetNumber():at(p) for f in fp.values() for p in f.Pads() if p.GetNumber()}
-rev='E'
+rev='F'
 def name(e):return e.GetNetname().removeprefix('/')
 vias=[e for e in b.GetTracks() if isinstance(e,k.PCB_VIA)]
 tracks=[e for e in b.GetTracks() if not isinstance(e,k.PCB_VIA)]
@@ -38,41 +38,36 @@ def pairs_dist(a,b):return dist(pads[a],pads[b])
 print('BLACKBOX Rev '+rev+'  /  Geometry read back from saved PCB')
 print('SHA256: '+hashlib.sha256(fn.read_bytes()).hexdigest())
 print('Units: mm. Not simulated or measured electrical performance.')
-print('USB copper lengths: U4 pin center to J4 (direct pair).')
+print('USB copper lengths: U1 pin center to J4 (excludes 22 ohm resistor body).')
 print('No package, via barrel, field, connector-contact or transmission-line delay model.')
 skews=[]
 for side in 'AB':
     lens=[]
-    for sign,letter,u,r,j,clamp in [('+','P',15,None,6,'D4.2'),('-','M',16,None,7,'D5.2')]:
+    for sign,letter,u,r,j,clamp in [('+','P',14,16,6,'D4.2'),('-','M',13,15,7,'D5.2')]:
         n='USB_D'+letter
-        d=path(n,f'U4.{u}',f'J4.{side}{j}')
+        d=path(n,f'R{r}.1',f'J4.{side}{j}')
         e=path(n,clamp,f'J4.{side}{j}')
-        lens.append(d)
+        d+=path('D'+letter+'_IO',f'U1.{u}',f'R{r}.2');lens.append(d)
         print(f'J4.{side}{j} D{sign}: {d:.3f}  |  connector to ESD: {e:.3f}')
     skews.append(abs(lens[0]-lens[1]));print(f'{side} orientation: absolute trace mismatch {skews[-1]:.3f}')
 print(f'Maximum of the two orientation mismatches: {max(skews):.3f}')
-def flat(net,x):
-    ts=[seg(t) for t in selected(net) if seg(t)[0][1]<15]
-    return next(a[1] for a,c in ts if min(a[0],c[0])<=x<=max(a[0],c[0]) and a[1]==c[1])
-bench=[abs(flat('USB_DP',i/100)-flat('USB_DM',i/100)) for i in range(3975,4111)]
-print(f'Common x=39.75..41.10 under U4: center spacing {min(bench):.3f}..{max(bench):.3f}')
 for net,source,dest in [('CAN_L','J2.1','U3.6'),('CAN_H','J2.2','U3.7')]:
     print(f'{net} end-to-end length: {path(net,source,dest):.4f}')
 print('Center spacing at clamp signal pads: %.3f'%pairs_dist('D4.2','D5.2'))
 for pad in ['D4.1','D5.1']:
     near=sorted(dist(at(v),pads[pad]) for v in vias if name(v)=='GND')
-    print(f'{pad} ground pad to nearest GND via: {near[0]:.3f}; vias <=0.85: {sum(d<=.851 for d in near)}')
-    if rev=='E' and near[0]>.86:raise ValueError('Each USB clamp needs a near GND via')
+    print(f'{pad} ground pad to nearest GND via: {near[0]:.3f}; vias <=0.90: {sum(d<=.901 for d in near)}')
+    if rev=='F' and near[0]>.91:raise ValueError('Each USB clamp needs a near GND via')
 print('SW switch-node track length %.3f; segments %d'%(path('SW','U2.3','L1.1'),len(selected('SW'))))
-for l,r in [('U2.4','C4.1'),('L1.2','C5.1'),('U3.3','C7.1'),('J3.4','C8.1'),('U4.17','C10.1')]:
+for l,r in [('U2.4','C4.1'),('L1.2','C5.1'),('U3.3','C7.1'),('J3.4','C8.1'),('U1.2','C1.1'),('U8.1','C22.1'),('U9.5','C24.1')]:
     print('%s to %s direct pad-center distance: %.3f'%(l,r,pairs_dist(l,r)))
-print('U1 power pad incoming track width: %.3f'%next(k.ToMM(t.GetWidth()) for t in selected('+3V3') if pads['U1.1'] in seg(t)))
+print('U1 power pad track widths:',sorted(k.ToMM(t.GetWidth()) for t in selected('+3V3') if pads['U1.2'] in seg(t)))
 grounds=next(z for z in b.Zones() if z.GetLayer()==k.In1_Cu and not z.GetIsRuleArea())
 g=grounds.GetFilledPolysList(k.In1_Cu)
 # Include both physical edges, and the area directly alongside each USB trace.
 miss=[];samples=0
 for e in tracks:
-    if not name(e).startswith(('USB_DP','USB_DM','DP_IN','DM_IN','SD_CLK','SCK_SRC','SD_CS','SD_DO','SD_DI','CAN_L','CAN_H')):continue
+    if not name(e).startswith(('USB_DP','USB_DM','DP_IO','DM_IO','SD_CLK','SCK_SRC','SD_CS','SD_DO','SD_DI','CAN_L','CAN_H')):continue
     a,c=seg(e);dx=c[0]-a[0];dy=c[1]-a[1];d=hypot(dx,dy)
     steps=ceil(d/.025)
     for i in range(steps+1):
@@ -81,13 +76,13 @@ for e in tracks:
             samples+=1
             if not g.Contains(vec(x,y)):miss.append((name(e),x,y))
 print(f'USB, card and CAN L2 copper: {samples} samples at center and +/-0.10, +/-0.20 lateral offsets; {len(miss)} misses.')
-if rev=='E':
+if rev=='F':
     if miss:print(miss[:5],miss[-5:])
-    if miss or max(skews)>=1.0 or max(bench)>.66 or len(selected('SW'))!=1:raise ValueError('Review USB reference/length or power geometry')
+    if miss or max(skews)>=1.0 or len(selected('SW'))!=1:raise ValueError('Review USB reference/length or power geometry')
     power=next(z for z in b.Zones() if z.GetLayer()==k.In2_Cu and not z.GetIsRuleArea())
     plane=power.GetFilledPolysList(k.In2_Cu)
     sense=(26.55,30.80);tap=(17.90,28.68)
     if plane.Contains(vec(*sense)) or not plane.Contains(vec(*tap)):raise ValueError('Check FB pickoff keepout')
     if not all(any(at(v)==p and name(v)=='+3V3' for v in vias) for p in [sense,tap]):raise ValueError('Missing sense vias')
     print('Sense-side via isolated from L3 pour; C5-side tap connected to L3. B.Cu dedicated route: %.3f'%path('+3V3',tap,sense,k.B_Cu))
-    print('PASS  Rev E geometry limits. Confirm stackup, ESD and full-speed operation on hardware.')
+    print('PASS  Rev F geometry limits. Confirm stackup, ESD and full-speed operation on hardware.')

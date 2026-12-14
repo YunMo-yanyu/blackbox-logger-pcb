@@ -1,134 +1,131 @@
-BLACKBOX  /  Rev E     Design verification  •  no physical test
+BLACKBOX  /  Rev F     Design verification  •  no physical test
 
-PCB SHA256: 3751e1fc47086d8ab83d31d0856626e7ef49a77745868a5bff1877f551a9075b
-SCH SHA256: 0016255eda482d377bbfc22d8a882bcb3bd344de8f06a2ca09e30c96935958bb
+PCB SHA256: 3946968df0c7e128f35560ae15e8c37ddfa7ef6fad1b27244cef0b6d7b9b2e65
+SCH SHA256: c6ede7812f083b40b5f50cb27366233489e28e709d2f2d50c17e81ce332365c1
 
-PASS  267 unique ref/pin assignments agree with schematic, including NC and MP/SH
+PASS  218 unique ref/pin assignments agree with schematic, including NC and MP/SH
 PASS  Duplicate numbered electrical pads and shell connections also agree
-INFO  Footprints: 88
+INFO  Footprints: 71
 PASS  All footprints front-side
-PASS  Edge.Cuts 49.9 x 43.5 mm; dimension convention = contour centerline
+PASS  Edge.Cuts 42.5 x 43.5 mm; dimension convention = contour centerline
 PASS  4 copper layers: top, GND, +3V3, bottom
-PASS  Module extends 6.0 mm beyond north edge; board + module envelope 49.9 x 49.5 mm (not cable/card protrusion)
+PASS  Module extends 6.0 mm beyond north edge; board + module envelope 42.5 x 49.5 mm (not cable/card protrusion)
 PASS  No 0201 or 01005 passives; all fitted R/C >=0603
 PASS  J1 top, port facing you: +5V_IN @ x=20.1 | GND @ x=21.35 | TX @ x=22.6 | RX @ x=23.85
 PASS  J2 top, port facing you: CAN_L @ x=34.675 | CAN_H @ x=35.925
-PASS  +5V_IN: J1.1 D1.2 TP5.1
-PASS  GH_PROT: D1.1 U5.3 U5.5 R21.1 C11.1
-PASS  PR1: U5.4 R21.2 R22.1
-PASS  GH_STAT: U5.8 R24.2 R31.2
-PASS  GH_SENSE: U1.13 R31.1
-PASS  USB_LIM: U6.6 U5.6 C12.1
-PASS  VBUS: J4.A4 J4.B4 J4.A9 J4.B9 U6.1 C14.1 TP7.1 U4.20 C17.1 C18.1
+PASS  +5V_IN: J1.1 D1.2 TP5.1 R21.1
+PASS  GH_CTL: Q1.1 Q2.3 R21.2
+PASS  USB_GRANT: U1.31 Q2.1
+PASS  USB_RUN: Q1.3 R22.2 U6.3
+PASS  USB_LIM: U6.6 D7.2 C12.1
+PASS  VBUS: J4.A4 J4.B4 J4.A9 J4.B9 U6.1 C14.1 TP7.1 R19.1 R22.1
+PASS  VBUS_SNS: R19.2 R20.1 U1.4
 PASS  ILIM: U6.5 R23.1
 PASS  CC1: J4.A5 R17.1
 PASS  CC2: J4.B5 R18.1
-PASS  No jumper; GH first, USB current-limited backup, configured USB gates load
-PASS  Power-path returns and primary-status pullup
-PASS  PR1 divider, ILIM and bypass values
+PASS  No bridge, mux or selector; S3 native PHY; VBUS current limited, NOT proof of USB authorization
+PASS  USB switch, control and sense returns
+PASS  Interlock, limiter, bypass, dual Schottky and logic values
 PASS  Independent 5.1k Rd and common USB returns
-PASS  USB_DP: J4.A6 J4.B6 D4.2 U4.15
-PASS  USB_DM: J4.A7 J4.B7 D5.2 U4.16
-PASS  BR_3V3: U4.17 U4.4 C10.1 C19.1 C20.1 R19.1 R26.2 U7.5 Q1.2
-PASS  BR_RX: U4.5 U7.4
-PASS  BR_TX: U4.1 U10.2 R27.1
-PASS  ACT_N: U4.14 R19.2 R25.1
-PASS  BASE: Q1.1 R25.2 R26.1
-PASS  USB_RUN: Q1.3 U6.3 R20.1 U7.1 U10.1
-PASS  U0_TX: U1.12 TP3.1 U7.2 R29.2
-PASS  U0_RX: U1.11 TP4.1 U10.4 R28.2
-PASS  CH9101U RTS floating; card detect unused
+PASS  USB_DP: J4.A6 J4.B6 D4.2 R16.1
+PASS  DP_IO: R16.2 U1.14
+PASS  USB_DM: J4.A7 J4.B7 D5.2 R15.1
+PASS  DM_IO: R15.2 U1.13
+PASS  U0_TX: U1.37 TP3.1
+PASS  U0_RX: U1.36 TP4.1
+PASS  No external straps on IO3/IO46/IO45; no CD/SBU routing
 PASS  BUCK_EN: U2.1 R33.2 C25.1
-PASS  SD_EN: U1.18 U8.3 R30.1
+PASS  SD_EN: U1.7 U8.3 R30.1
 PASS  SD_CT: U8.4 C23.1
 PASS  SD_3V3: U8.6 U8.5 C8.1 C9.1 J3.4 R6.1 R7.1 R8.1 R9.1 R10.1
-PASS  R13 DNP; R25 fitted only after USB programming in assembly stage 2
-PASS  3V3 UART / input isolation and SD switch input
+PASS  R13 only DNP, no UART drive in standard build
+PASS  3V3 module, UART input buffer and SD switch
 PASS  Grounded capacitors, pulldowns and logic
-PASS  USB terminations, staged startup, card gating, supervision and independent power-domain buffers
-PASS  VIN: U5.2 U5.7 U2.4 R33.1 C4.1 C13.1 TP6.1
+PASS  USB series values, staged startup, VBUS divider, card gating and UART input
+PASS  VIN: D1.1 D7.1 U2.4 R33.1 C4.1 TP6.1
 PASS  FB: U2.5 R11.2 R12.1 C6.2
 PASS  SW: U2.3 L1.1
 PASS  Buck feedback orientation, output cap and ground
 PASS  TX: J1.3 D3.2 R13.1
 PASS  RX: J1.4 D6.2 R14.1
-PASS  LOG_TX: R13.2 U1.17
+PASS  LOG_TX: R13.2 U1.22
 PASS  UART_IN: R14.2 U9.2 R32.1
-PASS  LOG_RX: U9.4 U1.15
-PASS  CAN_RX: U3.4 U1.10
+PASS  LOG_RX: U9.4 U1.23
+PASS  CAN_RX: U3.4 U1.24
 PASS  CAN_L: J2.1 D2.1 U3.6
 PASS  CAN_H: J2.2 D2.2 U3.7
 PASS  SN65HVD230 D and Rs HIGH; no TX path or bus terminator
 PASS  ESD and shunt returns
-PASS  SD_DO: J3.7 U1.3 R7.2
-PASS  SCK_SRC: U1.4 R5.1
+PASS  SD_DO: J3.7 U1.17 R7.2
+PASS  SCK_SRC: U1.18 R5.1
 PASS  SD_CLK: J3.5 R5.2
-PASS  SD_DI: J3.3 U1.5 R8.2
-PASS  SD_CS: J3.2 U1.6 R9.2
+PASS  SD_DI: J3.3 U1.19 R8.2
+PASS  SD_CS: J3.2 U1.20 R9.2
 PASS  SD_D1: J3.8 R6.2
 PASS  SD_D2: J3.1 R10.2
-PASS  STRAP2: U1.16 R4.2
-PASS  STRAP8: U1.7 R2.2
-PASS  BOOT: U1.8 SW2.1 R3.2
-PASS  EN: U1.2 SW1.1 R1.2 C3.1
-PASS  Five SD lines, three boot straps, and EN all have separate 10k pull-ups
+PASS  BOOT: U1.27 SW2.1 R3.2
+PASS  EN: U1.3 SW1.1 R1.2 C3.1
+PASS  Five SD lines, BOOT, and EN all have separate 10k pull-ups
 PASS  microSD power polarity
 PASS  No routed tracks through internal planes
 PASS  Every routed segment is H/V/45 degrees
 PASS  Reference GND plane filled as one outline (local antipads may exist)
-PASS  USB_DP F.Cu only / no vias / segment sum 15.47 mm (incl. branches)
+PASS  USB_DP F.Cu only / no vias / segment sum 6.45 mm (incl. branches)
 PASS  USB_DP L2 copper under track centerlines, sample step <=0.05 mm (0 misses)
-PASS  USB_DM F.Cu only / no vias / segment sum 15.69 mm (incl. branches)
+PASS  USB_DM F.Cu only / no vias / segment sum 6.35 mm (incl. branches)
 PASS  USB_DM L2 copper under track centerlines, sample step <=0.05 mm (0 misses)
+PASS  DM_IO F.Cu only / no vias / segment sum 2.00 mm (incl. branches)
+PASS  DM_IO L2 copper under track centerlines, sample step <=0.05 mm (0 misses)
+PASS  DP_IO F.Cu only / no vias / segment sum 1.71 mm (incl. branches)
+PASS  DP_IO L2 copper under track centerlines, sample step <=0.05 mm (0 misses)
 PASS  CAN_L F.Cu only / no vias / segment sum 9.42 mm (incl. branches)
 PASS  CAN_L L2 copper under track centerlines, sample step <=0.05 mm (0 misses)
 PASS  CAN_H F.Cu only / no vias / segment sum 9.42 mm (incl. branches)
 PASS  CAN_H L2 copper under track centerlines, sample step <=0.05 mm (0 misses)
-PASS  SCK_SRC F.Cu only / no vias / segment sum 2.18 mm (incl. branches)
+PASS  SCK_SRC F.Cu only / no vias / segment sum 4.60 mm (incl. branches)
 PASS  SCK_SRC L2 copper under track centerlines, sample step <=0.05 mm (0 misses)
-PASS  SD_CLK F.Cu only / no vias / segment sum 26.12 mm (incl. branches)
+PASS  SD_CLK F.Cu only / no vias / segment sum 13.92 mm (incl. branches)
 PASS  SD_CLK L2 copper under track centerlines, sample step <=0.05 mm (0 misses)
-PASS  SD_DO F.Cu only / no vias / segment sum 33.17 mm (incl. branches)
+PASS  SD_DO F.Cu only / no vias / segment sum 20.53 mm (incl. branches)
 PASS  SD_DO L2 copper under track centerlines, sample step <=0.05 mm (0 misses)
-PASS  SD_DI F.Cu only / no vias / segment sum 24.86 mm (incl. branches)
+PASS  SD_DI F.Cu only / no vias / segment sum 18.58 mm (incl. branches)
 PASS  SD_DI L2 copper under track centerlines, sample step <=0.05 mm (0 misses)
-PASS  SD_CS F.Cu only / no vias / segment sum 22.44 mm (incl. branches)
+PASS  SD_CS F.Cu only / no vias / segment sum 17.91 mm (incl. branches)
 PASS  SD_CS L2 copper under track centerlines, sample step <=0.05 mm (0 misses)
 PASS  SW F.Cu only / no vias / segment sum 3.31 mm (incl. branches)
-PASS  U4.17 to C10.1, pad centers: 2.23 mm
-PASS  U4.20 to C17.1, pad centers: 2.23 mm
-PASS  U4.4 to C19.1, pad centers: 2.28 mm
-PASS  U7.5 to C20.1, pad centers: 1.83 mm
-PASS  U10.5 to C21.1, pad centers: 1.84 mm
-PASS  U8.1 to C22.1, pad centers: 2.63 mm
-PASS  U9.5 to C24.1, pad centers: 1.73 mm
-PASS  U1.1 to C1.1, pad centers: 1.98 mm
+PASS  U6.1 to C14.1, pad centers: 1.67 mm
+PASS  U8.1 to C22.1, pad centers: 1.89 mm
+PASS  U9.5 to C24.1, pad centers: 1.99 mm
+PASS  U1.2 to C1.1, pad centers: 2.16 mm
 PASS  U2.4 to C4.1, pad centers: 1.75 mm
 PASS  U3.3 to C7.1, pad centers: 2.27 mm
 PASS  J3.4 to C8.1, pad centers: 2.38 mm
-PASS  U1.4 to R5.1, pad centers: 2.18 mm
+PASS  U1.18 to R5.1, pad centers: 3.94 mm
 PASS  Via copper to front pad bounding-box gap >= 0.100 mm (all board vias)
-INFO  Routed vias 165; thinnest track 0.20 mm; track segments 577
-PASS  BOM: 77 fitted components, all with MPN (test pads and NPTH not purchased)
+INFO  Routed vias 130; thinnest track 0.20 mm; track segments 438
+PASS  BOM: 60 fitted components, all with MPN (test pads and NPTH not purchased)
+PASS  BOM references and MPN match fitted board parts
+PASS  Assembly coordinates match PCB (mm, x-120 / -y-80 gives local NW datum)
 PASS  9 X2 Gerbers (4 copper, 2 silk, 2 mask, 1 outline); function metadata and end markers present
 PASS  Separate plated and non-plated Excellon files
-PASS  All 165 round PTH are vias, 0.60/0.30 mm; no drilled EPAD
+PASS  All 130 round PTH are vias, 0.60/0.30 mm; no drilled EPAD
 PASS  J4 plated slots (G85): 2 x 0.60 by 1.40 and 2 x 0.60 by 1.70 mm
 PASS  Non-plated: two 0.60 mm USB, two 1.00 mm TF locating holes, three 2.20 mm mount holes; no non-plated slots
-PASS  Minimum drill-edge distance via-via: 0.500 mm
-PASS  Minimum drill-edge distance via-component: 0.904 mm
+PASS  Minimum drill-edge distance via-via: 0.484 mm
+PASS  Minimum drill-edge distance via-component: 0.724 mm
 PASS  Minimum drill-edge distance component-component: 0.835 mm
-PASS  U1.19 solid SMD GND: eight surrounding GND vias; annulus-to-EPAD gap 0.30 mm
-PASS  Front GH pin, UART, CAN, SD, USB-C, BOOT and RESET legends >= 0.80 mm / 0.12 mm; GH legends >=1 mm
+PASS  U1.41 solid SMD GND: eight surrounding GND vias; annulus-to-EPAD gap 0.35 mm
+PASS  Front GH pin, UART, CAN, SD, BOOT and RESET legends >= 0.80 mm / 0.12 mm; GH legends >=1 mm
 PASS  Front: no instructions or branding
+PASS  USB-C legend on rear adjacent to port
 PASS  Approved rear artwork retained as native KiCad shapes and WDR label
-PASS  H1: footprint origin (3, 3) from NW board corner
-PASS  H2: footprint origin (46.9, 40.2) from NW board corner
+PASS  H1: footprint origin (2.85, 2.53) from NW board corner
+PASS  H2: footprint origin (39.55, 2.85) from NW board corner
 PASS  H3: footprint origin (29.2, 40.2) from NW board corner
 PASS  J1: footprint origin (21.975, 40.2) from NW board corner
 PASS  J2: footprint origin (35.3, 40.2) from NW board corner
 PASS  J3: footprint origin (10.975, 28.5) from NW board corner
-PASS  J4: footprint origin (46.19, 21.15) from NW board corner
+PASS  J4: footprint origin (2.66, 17.515) from NW board corner
       Blackbox-B_Cu.gbr : Copper,L4,Bot
       Blackbox-B_Mask.gbr : Soldermask,Bot
       Blackbox-B_Silkscreen.gbr : Legend,Bot
@@ -138,17 +135,17 @@ PASS  J4: footprint origin (46.19, 21.15) from NW board corner
       Blackbox-F_Silkscreen.gbr : Legend,Top
       Blackbox-In1_Cu.gbr : Copper,L2,Inr
       Blackbox-In2_Cu.gbr : Copper,L3,Inr
-      9152ad20f975ba5a1589a382386a37e5578e78d3228e38befade3e45e2852162  Blackbox-B_Cu.gbr
-      3fa68f04f1542efb778100491193e8a86263068f836cb9eb526451b0796ea792  Blackbox-B_Mask.gbr
-      51e92add44ce5b03d8bf0ae8f5f63402f887a4c88298b614e1cbfc1b3430508e  Blackbox-B_Silkscreen.gbr
-      9acaad7c3a207fb1cfee037d5bead1458fe016bc73541c13a22e14f444dff776  Blackbox-Edge_Cuts.gbr
-      086bd690425b671d44e940a39c0fcc3455c7ed622a753e181ccc5bd850e1eba9  Blackbox-F_Cu.gbr
-      9a49c9d61aceee1fe3d597632e616d77fc2c7e15d1dcdf7149bf53168e634a25  Blackbox-F_Mask.gbr
-      e50135dd691a87f457a1ee11762ac8d4ba38b562a5b66298a803257bfee2955c  Blackbox-F_Silkscreen.gbr
-      a2bdd5abdd76d269fe90fcc8bf0c2e185f6b9e852d90c1f20686619970417b25  Blackbox-In1_Cu.gbr
-      13c5f6426a64743a1bedfe8f906a9c41147c66d00ba5ddffa7344c252ef1e529  Blackbox-In2_Cu.gbr
-      302475715cff6f5c59c572e29b2e63b767388148a4c141c3e9e32b298926e830  Blackbox-NPTH.drl
-      802ab5b0c9b03880a509f484e117651ca8c0e0abc88c47f114d03d69cfbe36ed  Blackbox-PTH.drl
-      7da9f2b7297517bbeb3da6c6756b55bc32c09f4d87ebd46aa0e21ab16fecb683  Blackbox-job.gbrjob
+      61294ae6b6397fd0cdd76f4b2f9a129aea08d22b9e31b595dcb97d4da951085f  Blackbox-B_Cu.gbr
+      2d4c0dee0999331b1d94884fc23079b037b33c66dbc80f627d8bb1d00050fc56  Blackbox-B_Mask.gbr
+      8b4f297c8064c3c29fac704abd5ef026d726efc6aa5e868c3dd13438016b9481  Blackbox-B_Silkscreen.gbr
+      a1bfc2864a719a4c24e48b8f08bf3c940ad9edd308da401723f04e0f409b1e91  Blackbox-Edge_Cuts.gbr
+      db481221c26ba643d4d50eb01c100e46ba7f169be5367ed26164cf204a98098d  Blackbox-F_Cu.gbr
+      dac9523bce9d0f2de18126771a0794a05e841395a515179df05e4f010b859fa2  Blackbox-F_Mask.gbr
+      f74d14629e90e7dd58603f4c88dbdbb2b16e7e8f9717fc2cf3bbea4f8a921160  Blackbox-F_Silkscreen.gbr
+      cf4a138821813e67b20e76964b79b51abd1f7cf05ca3491143360e8998d4d4bb  Blackbox-In1_Cu.gbr
+      c088f36234a0fa45820f36277fc7db9b321e6804ab4f0bfe587e647d8fcda233  Blackbox-In2_Cu.gbr
+      0ec012642a897cbc751e67a87fec3e22ebdc230748cc68a8e1dabe462fb83a81  Blackbox-NPTH.drl
+      be8fd0c7f9fae55fd5d042be2e8bdb17b0ecb3696947fdb3cc20d0c04467801e  Blackbox-PTH.drl
+      415defa481827c9afbe64d0173809b0a16bcb2f50ab76e90d2fb0ef28f1e1c12  Blackbox-job.gbrjob
 
 Not a substitute for supplier CAM/DFM, assembly, SI/PI, RF, EMC or full-load bench tests.

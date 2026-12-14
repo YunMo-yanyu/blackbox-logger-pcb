@@ -1,0 +1,23 @@
+Blackbox Rev F / simplified STEP envelopes, component-to-component only
+SHA256 PCB 3946968df0c7e128f35560ae15e8c37ddfa7ef6fad1b27244cef0b6d7b9b2e65
+J3 XY projected NW-origin extents 0.425..17.000 x 28.165..43.500
+J1 XY projected NW-origin extents 17.850..26.100 x 37.725..42.675
+J2 XY projected NW-origin extents 32.425..38.175 x 37.725..42.675
+U1 XY projected NW-origin extents 13.800..31.800 x -6.000..19.500
+J4 XY projected NW-origin extents -0.460..7.185 x 13.040..21.990
+60 fitted components, 17 STEP files
+Nearest 12 solid pair clearances (mm), OCC exact distance on projected-rectangle candidates <1.20 mm:
+C4     U2     0.6250
+D7     U6     0.7000
+C1     C2     0.7450
+C1     C3     0.7500
+R20    R1     0.7500
+R19    R20    0.7500
+D7     C12    0.7900
+D4     D5     0.8000
+J3     C5     0.8000
+D3     D1     0.8350
+Q1     Q2     0.8500
+J3     J1     0.8500
+No touching component pair detected in the loaded preview models. J3/J4 are simplified housing envelopes.
+Does not include card, antenna environment, screws, board fit, mating plug, tolerances or hand soldering.
