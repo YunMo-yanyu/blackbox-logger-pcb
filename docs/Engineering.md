@@ -1,73 +1,63 @@
-# Rev C · 设计、证据与取舍
+# Rev E 的设计取舍和数值边界
 
-以下分清三个层次：厂商给出的限制或参考值，本工程作出的选择，以及仍需实测的假设。没有把开源样板的成功当成本板的验证。
+以下是图纸核对和计算，不是实测。设计对象是独立的被动记录器，默认不向任何外部总线发送数据。
 
-## 1. 先定接口，再排器件
+## 接口与机械
 
-- J1/J2 朝南，保持标准侧插 JST GH 封装原向。记录板焊盘中心从西向东，J1 为 19.975、21.225、22.475、23.725 mm；J2 为 34.675、35.925 mm。用实际焊盘与固定脚的坐标复核，未用原理图符号左右位置判断线序。[JST GH 图纸](https://www.jst-mfg.com/product/pdf/eng/eGH.pdf)
-- [达妙原厂资料库](https://github.com/dmBots/DM-MC02/tree/master/manual) 的主板图 P13 为 1=VCC_5V、2=GND、3=UART7_RX/PE07、4=UART7_TX/PE08。说明书 UART7 表是三行信号列表，**不要拿它代替四针 P13 的物理顺序**。供电说明提及对外 5 V 与 PWM、串口、CAN 共享 2 A，启用与实际余量按手里版本确认。查阅文件 SHA-256 前 12 位：说明书 9fbc4cc21753、原理图 3c1ca47e807d。
-- 模组朝北，U1 中心距北边 7.1 mm，PCB 天线整体伸出；天线下不是只去掉正面铜，而是没有基板。所有层保留厂商封装天线禁布区，附近避免螺丝、金属外壳、电池、线缆与立板。选用带 PCB 天线的 **ESP32-C3-WROOM-02-N4**，不是 02U。[模组手册 §3/4/6/9/11](https://documentation.espressif.com/ESP32-C3-Wroom-02_datasheet_en.pdf) · [官方布局指引](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c3/pcb-layout-design.html)
-- J3 朝南，置于 SPI 一侧，独立于 USB 和 CAN。J4 朝东，按键避开插头。H1/H2/H3 为 Ø2.2 mm 非金属化安装孔，建议 M2 尼龙件。孔中心距板左上角分别为 (3,3)、(46.9,34.2)、(29.2,34.2) mm。板宽 49.9 mm 是**标称值**；50 mm 是硬性配合极限时要让板厂确认外形正公差不超过 0.10 mm，另留 USB 插拔空间。
+按 [达妙 MC02 原厂资料](https://github.com/dmBots/DM-MC02/tree/master/manual) 的主板 P13 核对。两端均指板端插座脚号，不以线色或插头外观推断。接线前用通断档再确认实板版本。
 
-**公开设计怎么借鉴。** 读了 [SparkFun OpenLog Artemis 的实际 EAGLE 板图](https://github.com/sparkfun/OpenLog_Artemis/blob/f9c8e66b7da6f27a4bf9be55016c5b9231b9fb22/Hardware/SparkFun_Artemis_OpenLog.brd) 和同目录原理图。该板 J5 两面的 USB-C 数据接点合并后分别经过一次换层到 U10，J6 卡座在背面。本板也在插口附近合并翻转接点，但保留同面装配和免换层的数据线，便于检查。另一例是 [Take Flight with Feather 获奖项目 The Open Book](https://blog.adafruit.com/?p=422165) 的[后续开源 C1 板图](https://github.com/joeycastillo/The-Open-Book/blob/6bb483f92e58f4b75d8fcfc72c7c8022f19fe40b/OSO-BOOK-C1/OSO-BOOK-C1.kicad_pcb)：背面直接标注卡槽、复位和装配步骤。这里将下载、运行按键顺序和共地提醒印在背面。C1 是后续版本，不能由此断言这张图本身获奖。
-
-## 2. 电源、参考层与信号回流
-
-**器件数据。** U1 要求 3.0–3.6 V，外部供电能力至少 0.5 A；手册列出的 Wi-Fi 发射峰值 345 mA 是特定模式的数值，并不是整板最大输入。U2 采用 [TI TLV62569DBVR](https://www.ti.com/lit/ds/symlink/tlv62569.pdf)，2.5–5.5 V 工作输入，DBV 五脚版。按 §8.2、§10，L1=2.2 μH，C4=10 μF，C5=22 μF，R11/R12=453 kΩ/100 kΩ，C6=6.8 pF 跨高侧反馈电阻；理想输出为 0.6×(1+453/100)=**3.318 V**。并入 U1 与卡端各 10 μF 后，名义输出电容约 42 μF，需核 MLCC 直流偏压、温差和负载瞬态。[L1 数据表](https://www.bourns.com/docs/product-datasheets/srn4018.pdf) · [D1 数据表](https://www.diodes.com/datasheet/download/B140HW.pdf)
-
-**回路。** 四层 1.6 mm：顶层元件与信号、L2 整地、L3 主 3V3 面、底层少量信号与电源。内层不布独立走线。顶层大部分接地焊盘用 0.30 mm 辐条、0.26 mm 间隔的热焊盘；USB 口近端接地和模组中央地等重回流处直连。参考 [TI TLV62569EVM-789 顶层布局、装配图和内层图](https://www.ti.com/lit/ug/slvuay6/slvuay6.pdf#page=4)，借鉴的是输入电容及功率地靠近、SW 节点局部化、反馈远离开关区，不照搬 1.8 V 的阻值与几何。C4 贴近 VIN；U2.3 到 L1.1 正面单段。R11、C6 从 C5 正端注入 3V3 面的过孔 (17.40,22.68) 单独引一条 9.828 mm 底层取样线；(26.35,24.80) 的取样孔用 L3 局部禁铺，防止就近并入电源面绕过取样线。坐标相对板左上角，单位 mm。不要删掉该禁铺区。取样阻抗、静噪与稳定性仍须上板复核。
-
-### 2.1 供电优先级与限制
-
-| 来源 | 路径和检查点 | 结果 |
+| 本板 J1 | MC02 P13 | 备注 |
 |---|---|---|
-| GH | J1.1 / TP5 → D1（B140HW，色环侧接 GH_PROT）→ U5.3 VIN1 | D1 只在 GH 支路，防正极反接；1 A 级，不是保险或过压保护。 |
-| USB | J4 VBUS / TP7 → U6.1、U6.3 → U6.6 USB_LIM → U5.6 VIN2 | 电源经限流，数据使能仍由原始 VBUS 检测；无线和卡峰值可能超限。 |
-| 选源后 | U5.2、U5.7 → VIN / TP6 → U2、C4；C13 就近旁路 | TP6 是降压前电压，不是恒定 5 V。TP2 测 3V3；TP1 为地。测试点只测不供电。 |
+| 1 · 5 V | 1 · VCC_5V | 仅 GH 外供时连接；单线 USB 模式抽掉该芯 |
+| 2 · GND | 2 · GND | 必接。只接 CAN 时也须把此脚接总线参考地 |
+| 3 · TX | 3 · UART7_RX / PE07 | R13 不装，留空即可 |
+| 4 · RX | 4 · UART7_TX / PE08 | 3.3 V 逻辑，U9 有 Ioff 断电保护 |
 
-- **选择。** [TPS2116DRLR 数据表 §6–10](https://www.ti.com/lit/ds/symlink/tps2116.pdf) 的 DRL-8 版有外露引脚。两路使用稳压 4.75–5.25 V，芯片 5.5 V 工作上限不等于允许输入浪涌或 12/24 V。MODE 接 VIN1；R21 27.4 kΩ / R22 10 kΩ 将 GH_PROT 分压到 PR1。基准标称 1 V，对应 **D1 之后约 3.74 V**，不是 GH 插口的精确阈值。计入 0.92–1.08 V 基准、1% 电阻与 0.1 μA 输入漏电的一级估算约为 3.39–4.10 V；换算到 J1 还要加随电流变化的 D1 压降。GH 正常时即使 USB 电压更高也优先 GH；GH 降低到阈值以下且 USB 有效时切换。边界附近慢掉电或线束压降造成反复切换的风险须测。两路都低时不能保证输出。[TPS2113A 真值表](https://www.ti.com/lit/ds/symlink/tps2113a.pdf#page=7)在 VSNS 低时选较高输入，不等价于指定 USB，因此没有采用。
-- **状态和反灌。** R24.2 为 ST，R24 上拉到 3V3；电源稳定时高表示选择 VIN1，低也可能是两路关闭或热保护，不代替输入电流测量。选源器采用先断后通，反向电流保护有阈值与响应时间，并非零泄漏或隔离。转向更低的输入时可能等待输出放电；快速掉电时另一路应至少有 2.5 V。信号引脚仍可能向已掉电设备供电，两侧必须共地并检查地环路。
-- **瞬态。** C11、C12 各 1 μF 在选源输入，C14 在 USB 限流输入。[C13](https://www.murata.com/en-us/api/pdfdownloadapi?cate=luCeramicCapacitorsSMD&partno=GRM32ER61A107ME20L) 为标称 100 μF / 10 V X5R；需核直流偏压、容差、温度、ESR。用 0.40 A × 8 μs / 100 μF 估得跌落 32 mV，仅示意量级：8 μs 是 TI 5 V、10 Ω、10 μF 测试条件的典型值，不是本板最坏值。手册示例中 5 V 给 100 μF 启动充电就约 294 mA，还未计负载；软启动并非每次换源都触发。不能据此宣称切换不重启或写卡不丢数据。
-- **USB 电流。** [TPS2553 表 9-2](https://www.ti.com/lit/ds/symlink/tps2553.pdf#page=21) 中 R23 = 66.5 kΩ、1% 对应限流门限低值/典型/高值 **351.2 / 396.7 / 448.7 mA**。选高电平使能 TPS2553DBVR，非 -1；FAULT_N 未接。此值不含原始 VBUS 上 R20 等消耗（5 V / 10 kΩ 约 0.5 mA），也不是插入峰值或主机授予的电流。USB 只应先做轻载试验。
-- **GH 热预算。** 假设 3.318 V 侧 0.80 A、效率 85%、J1 低至 4.75 V、D1 压降 0.50 V、U5 按 60 mΩ 估算，U2 输入约 4.21 V、GH 电流约 0.74 A，D1 约 0.37 W。只是首板热测试工况，不是额定值，未计线阻、卡峰值和环境温升。GH 没有独立限流，先用受保护电源。
+J2 为 1=L、2=H，接已经正确终接、有正常应答节点的经典 CAN。U3 [SN65HVD230](https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf) 的 D、Rs 接 3V3，接收有效、发送器关闭，包括不发 ACK。板上无终端、无隔离、无需接发射脚。支线尽量短。本板未设计给有地电位差的系统。
 
-## 3. 独立采集通道
+板框以左上为 (0,0)，X 向右、Y 向下，单位 mm。下表为 KiCad 封装原点。换了卡座和 USB 座，不能拿原点之差直接当作配合面的移动量。
 
-| 通道 | 模组 GPIO | 防护与约束 |
+| 位置 | Rev D | Rev E |
 |---|---|---|
-| 记录 UART | TX=1，RX=3 | 接口侧 D3，R13/R14 各串 1 kΩ。接收为主；需纯只收可不装 R13。串阻不是电平转换，也不是断电隔离。高波特率需用实线束看边沿。 |
-| 经典 CAN | RX=10，未引出 TX | [SN65HVD230 §10.4.3](https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf) 的 Rs、D 固定高，驱动器关、接收器开。**不得换成 231**。J2 到 D2 到 U3 都走正面，两线段长总和各 8.91 / 8.67 mm。无板载终端、无隔离、无 ACK，其他节点必须自行满足总线要求。 |
-| microSD SPI | DO/MISO=4，CLK=5，DI/MOSI=6，CS=7 | R5=22 Ω 在时钟源侧，CMD、DAT0..3 各自 10 kΩ 上拉。DAT1/2 未接 GPIO 也有上拉。CD 开关触点 9/10 不使用，金属外壳接地。[Hirose 图](https://www.hirose.com/product/download/?distributor=chip1&lang=en&num=DM3AT-SF-PEJM5&type=2d) · [Espressif SD 上拉说明](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/peripherals/sd_pullup_requirements.html) |
-| 恢复 UART0 | TX=21，RX=20 | TP1 地、TP2 3V3 测量点、TP3 T0、TP4 R0。与 J1 不是同一组线。 |
-| 启动 | EN、IO9、IO8、IO2 | EN 10 kΩ + 1 μF；IO9、8、2 各 10 kΩ 上拉。启动脚均不接存储卡。SW1 下拉 EN，SW2 下拉 IO9。[启动模式](https://docs.espressif.com/projects/esptool/en/latest/esp32c3/advanced-topics/boot-mode-selection.html) |
+| H1 / H2 / H3 | (3,3) / (46.9,40.2) / (29.2,40.2) | 不变，三孔 Ø2.2，建议尼龙 M2 |
+| J1 / J2 | (21.85,40.2) / (35.30,40.2) | (21.975,40.2) / (35.30,40.2) |
+| J3 | (8.3,34.7) | (10.975,28.50)，新原点为 1 脚 |
+| J4 | (46.225,12.25) | (46.19,21.15)，中心线南移 8.9 |
+| 板框 | 49.9 × 43.5 | 外包络不变，USB 位置内收 1.05 |
 
-## 4. USB-C 数据、烧录和双源边界
+J1/J2 南侧沿用原配合方向，J1 向右移 0.125。J3 壳口平南边 Y=43.50，卡按到底、正常、弹出约再伸 1.32、2.50、5.60。J4 局部板边 X=48.85；HRO 的前唇估计 X≈49.33，比局部板边外伸约 0.48。凹位直边 Y=14.20–27.45，留意大胶套。天线向北伸 6 mm，板和模组名义外廓 49.9 × 49.5，不含公差、插头、卡和线缆弯折；不要按 50 mm 极限制死。天线周围不要放金属、铜皮或线缆。见 [独立复核](../reports/Peer.txt)。
 
-- [J4 USB4105](https://gct.co/files/drawings/usb4105.pdf) 是 USB 2.0 Type-C 母座，CC1/CC2 各自 5.1 kΩ 到地，SBU 不接，四个 VBUS 触点并联，屏蔽焊脚接地。无 PD 协商、无 CC 电流检测、功率支路有 U6 限流器。只允许设备角色。[TI Type-C 说明](https://www.ti.com/lit/an/sdaa284/sdaa284.pdf)
-- [C3 硬件检查表](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c3/schematic-checklist.html)建议近端串阻；R15/R16 选 22 Ω，中心距对应模组焊盘约 1.73 mm，本版未留另加对地电容的焊位。GPIO19 D+、GPIO18 D− 接 [TS3USB30E](https://www.ti.com/lit/ds/symlink/ts3usb30e.pdf) 的公共端。S 接地，选 D1 通道；D2 通道 NC。D4、D5 改为两颗 [PESD5V0U1BA，图 9](https://assets.nexperia.com/documents/data-sheet/PESD5V0U1BA_BB_BL.pdf)，单线双向低电容 ESD。A6/B6、A7/B7 各自就近合并，走线穿过保护器件信号焊盘，地端各有两颗近孔，参考 [TI ESD 布局指南](https://www.ti.com/lit/an/slva680a/slva680a.pdf)。这不是整机抗扰度测试。
-- 自供电时也不能无 VBUS 就让上游看到 D+ 上拉，参见 [USB-IF 回灌检查附录 F](https://usb.org/sites/default/files/USB-IFTestProc1_3.pdf)。R19 由 3V3 拉高 OE_N，VBUS 消失时 R20 放掉 Q1 栅电荷，U4 断开数据线；VBUS 存在时 [Q1](https://assets.nexperia.com/documents/data-sheet/2N7002.pdf) 下拉 OE_N 使能。这里是**存在检测**，不是精密欠压比较器，不能代替插拔波形、倒灌或合规测试。
-- USB 仅全速 12 Mbit/s PHY，实际串行吞吐更低。数据线全走顶层，没有过孔。中段收紧，U4、保护器件及翻转接点处仍有展开；未做阻抗仿真或 TDR，不主张已实现 90 Ω。标准四层试制不要求加收阻抗控制费用，实际介质厚度、蚀刻、阻焊、同层铜和收发质量要另核。脚本按 ≤0.05 mm 步距，检查线中心以及横向 ±0.10、±0.20 mm：3,315 个 L2 样本没有落空。只说明几何参考，不能证明回流路径零电感。
-- USB 单独供电仅用于烧录和轻载。枚举前后许可不同，不能默认 500 mA 或从两个 Rd 推出 1.5 A、3 A；上电脑前先测启动、枚举前、挂起和切换电流。并行无线与写卡先接 GH。
-- [固定功能 USB Serial/JTAG](https://docs.espressif.com/projects/esp-idf/en/latest/esp32c3/api-guides/usb-serial-jtag-console.html) 可承载串行协议，不直接共享文件系统。运行态重配引脚、休眠、复位、烧录都可能令连接中断；[手动恢复和重置说明](https://docs.espressif.com/projects/esptool/en/latest/esp32c3/troubleshooting.html)。USB 或无线实时采集和下载需要以后实现单一写入者、文件一致性与断线恢复策略。
+## 取舍与参考
 
-## 5. 保存后回读的几何差异
+- ESP32‑C3 的 USB Serial/JTAG 可以判主机活动，但检测到 SOF 不等于主机已接受大电流配置。未能找到 ROM 阶段独立可靠的应用外授权门控。换 S3 并靠应用 USB OTG 也不能直接证明空片与 ROM 路径合规。改用 CH9101U 的 ACT#；相比更便宜的 CH9102F，避开 QFN 和需核实配置功能的旧批次。保留独立的 USB 电流限制、电源优先选择、卡供电开关和双向断电缓冲。目标是整板可焊可测，而非只比桥价。
+- [SparkFun OpenLog Artemis](https://github.com/sparkfun/OpenLog_Artemis/blob/main/Firmware/OpenLog_Artemis/lowerPower.ino) 对 SD 分域和反灌的处理，落实为本板 U8、卡侧上拉及两路独立的串口缓冲。[CANedge2](https://www.csselectronics.com/products/can-bus-data-logger-wifi-canedge2) 的工业卡配套方式对应本板按具体卡型验收，不借用它的可靠性结论。[Hackaday 2023 低功耗获奖传感器](https://hackaday.com/2023/04/13/congratulations-low-power-winners/) 的启停思路用于分开常供前端和按需负载，本板不照搬 RTC 电路。
+- [嘉立创 × 乐鑫获奖名单](https://oshwhub.com/article/list-of-winners-esp32-internet-of-things-solicitation-order-list-of-winners)中的 [ESP32-S3 DTU](https://oshwhub.com/eda_kwazdnpkc/esp32-s3dtu) 和 [无线测控记录仪](https://oshwhub.com/qiuzhihhq/measurement-and-control-recorder) 提醒两点：外接口防护不要因换价删掉；共用一根线不等于双主机同时写卡。因此保留每线保护，电脑只经串口服务取封存文件，不直接暴露写入中的存储卡。
 
-来自 [Rev B](../reports/Layout-B.txt) 与 [Rev C](../reports/Layout-C.txt)。同一量具脚本 scripts/layout_metrics.py 直接读保存的 PCB。USB 路径按模组脚到串阻、串阻到开关、开关到插座对应脚的最短铜线中心路径求和，不含元件内部和连接器接触长度。单位 mm。
+## 供电和启停
 
-| 指标 | Rev B | Rev C |
-|---|---:|---:|
-| USB 局部平行段中心距，x=37.00 到 39.50 | 1.900 | 0.500 |
-| ESD 信号焊盘中心距 | 1.900 | 1.100 |
-| ESD 地焊盘到最近接地孔 | 1.213 | 每路 0.800，两孔 |
-| J4 至 ESD 最长路径 | 5.139 | 4.870 |
-| A 面 D+/D− 长度绝对差 | 1.461 | 0.973 |
-| B 面 D+/D− 长度绝对差 | 0.142 | 0.774 |
-| SW 铜线长度及段数 | 3.996 / 3 | 3.312 / 1 |
-| U2 VIN 到 C4 正极 | 1.840 | 1.752 |
-| L1 输出到 C5 正极 | 4.152 | 3.502 |
-| CAN 电源到 C7 | 2.837 | 2.267 |
-| 卡电源到 C8 | 2.564 | 2.238 |
-| USB 开关电源到 C10 | 1.900 | 1.870 |
-| U1 入线宽度 | 0.600 | 0.700 |
+- [TPS2116](https://www.ti.com/lit/ds/symlink/tps2116.pdf) 以 D1 后的 GH 为 VIN1，模式脚接 VIN1，USB_LIM 为 VIN2。R21/R22 令 PR1 门限约 3.74 V；计入基准、电阻和漏电粗估 3.39–4.10 V，换算到 J1 还须加 D1 实际压降。外供稳压 5 V，建议有保护且单独预留 1 A。不要输入 12/24 V。GH 供电时可使用 ESP32-C3 无线；仍须验证外供余量和整机温升。
+- 由 GPIO18 经 R31 读 ST。高表示主路被选，**并非电压合格证**。C3 默认原生 USB 引脚启动时可能有脉冲；先禁用该功能并设为输入，确认稳定 GH 后才可启用无线；未确认或状态低时默认关闭。快速切换下软件反应可能太迟。
+- [CH9101U §4–6](https://datasheet.lcsc.com/datasheet/pdf/e9e91f58a5e334243ecafd4e24b821d8.pdf?productCode=C5187518) 的 VDD5 接 VBUS，V3 给自家 VIO、U7 和低电流门控，不并入主 3V3。V3 对外上限 10 mA。ACT# 有效时，R19 约 0.33 mA，R25 约 0.26 mA（含 R26 的约 0.07 mA），R20 约 0.32 mA，R27 约 0.07 mA；加逻辑静态约 1 mA 量级。不能把 10 mA 分别分给每组；串口动态、内部上拉及 VIO 总负载需实测。
+- [TI SN74LVC1G126 §5](https://www.ti.com/lit/ds/symlink/sn74lvc1g126.pdf)：输入和 OE 可到 5.5 V；VCC=0、VI/VO=5.5 V 时 Ioff 为 ±10 µA 范围。U7 由桥域供电，输入 U0_TX 仅由主域 R29 上拉，输出 BR_RX 由桥自身上拉；U10 由主域供电，输入 BR_TX 用 R27 弱下拉，输出 U0_RX 仅由主域 R28 上拉。两 OE 和 U6 EN 均由 USB_RUN 控制。桥先有电、尚未授权时两门禁止，主域掉电靠 U10 Ioff；已授权但主域尚未启动时 U7 读到低电平属于可能的 BREAK。GH 单供时 U7 无电、U10 禁止；GH 与挂起 USB 同在时两门禁止。Ioff 不是棕断区保证，必须量 VIO+0.5 V、掉电漏电与时序。U9 同样有断电输入保护，拔下 J1 时 R32 可能令输入持续为低，接收端要先等空闲高。
+- USB 配置前只给前端供电。C14+C17+C18=2.1 µF，加桥域 C10+C19+C20 合计 2.4 µF；按 +20% 估算 2.88 µF，不能由此断言插入浪涌合规。U4 在手册条件下 VDD5 工作电流上限 15 mA，VIO 按最多 10 mA 共享负载预算，再留 1 mA 给漏电等，合计前端 26 mA，低于配置前 100 mA；未配置时实测首峰及动态电荷。挂起时手册无外载 VDD5/VIO 分列 0.16 / 0.05 mA 上限，负载和漏电另计，实板按 [USB 2.0 §7.1.7.6](https://www.usb.org/document-library/usb-20-specification) 和 [USB-IF ECN](https://compliance.usb.org/index.asp?UpdateFile=Electrical) 验收。CH9101U 检测挂起 3–9 ms；U6 tOFF 上限 3 ms 为特定输出条件，并不等于输入断流时刻。不能简单相加判定成败，必须以最后一次总线活动触发，10 ms 内进入允许的挂起电流范围，检查 2.5 mA 限值，否则不放行。
+- [TPS2553 表 9-2](https://www.ti.com/lit/ds/symlink/tps2553.pdf#page=21) 已计入 R23=66.5 kΩ、1%：351.2 / 396.7 / 448.7 mA。保守为 USB 直供前端和控制支路合计预留 26 mA（含桥，需实测），高端合计 474.7 mA，距 500 mA 剩 25.3 mA；负载设计则按低端 351.2 mA。U6 不是理想瞬态上限，5 V 短路响应典型 2 µs，反向保护也有门限及延迟。不得依赖限流代替主机授权。
+- [TLV62569DBV](https://www.ti.com/lit/ds/symlink/tlv62569.pdf) 名义 3.318 V；按 FB 0.588–0.612 V、R11/R12 各 1% 的静态估算为 3.199–3.440 V，不含纹波和动态误差。若带载 VBUS 4.4 V、开关与走线合计先扣 0.15 V，U2 入口 4.25 V、效率按 75%，3.44 V 侧限 300 mA 时，输入约 324 mA；另留 1 mA 给选路等，距 351.2 mA 尚约 26 mA。若卡 120 mA、系统 100 mA，输入约 237.5 mA。以上效率、压降、系统分配均是验收假设，不是厂商承诺。
+- USB 模式给主控、CAN、缓冲与其余 3V3 负载共 100 mA，给卡含瞬态 200 mA，禁用无线。超过预算必须换卡或限载，不能改大 R23 对应的放行电流。[ESP32-C3 模组](https://documentation.espressif.com/ESP32-C3-Wroom-02_datasheet_en.pdf) 建议至少 500 mA 供电能力；仅 USB 的低端预算不能保证该能力。冷启动、ROM、烧写、写卡峰值是**放行前必须实测的风险**。GH 工况举例：3V3 侧 0.8 A、效率 85%、J1=4.75 V、D1 降 0.5 V，输入约 0.74 A，D1 耗散约 0.37 W，须核实温升。
+- C13 保留 47 µF，与 C4 合计 57 µF。按 U5 典型 1.7 ms 线性上升至 5 V，充电约 168 mA；两电容 +10%、5.25 V 时约 194 mA，若只有 1 ms 则约 329 mA。U2 若同时以典型 0.8 ms 给约 30.4 µF 的主轨充电，取 +10%、3.44 V、4.25 V 输入和 75% 效率，末段另需约 155 mA，两者叠加可能超限。因此 R33/C25 延后 U2 启动。τ=68 ms，5 V 阶跃至典型 0.95 V 门限约 14.3 ms；假设 0.6 µF 有效、R −1%、5.25 V 阶跃与 0.4 V 下界，约 3.2 ms。这不是保证的最短延迟。快速重插/唤醒时残压可能绕过延迟，必须实测。
+- GH 与 USB 之间，若仅按 8 µs 典型换路、0.35 A、有效储能 20 µF，压降约 0.14 V，不含 ESR、线阻、限流及主机休眠。没有掉电保护时长承诺。如果 USB 没有授权或已挂起，就没有可用的 USB 备用电源。
 
-**代价与边界。** 两种插向中较大的长度差减少约 33%，但 B 面失配增大，B 面接点至 ESD 也从 2.240 增至 2.328 mm；没有为了数字再加绕线。需用正反插、长时间连续传输和实际线缆验证。外形保持原尺寸，给手焊、固定件和线缆留空间。自动供电和独立保护使装板器件从 47 件增至 57 件。按[嘉立创工艺要求](https://www.jlc.com/portal/1/serviceGuide)分开检查过孔与插件槽：本版没有开窗盘中热孔；[钻孔读回](../reports/Hardware-audit.txt)核对 151 个 Ø0.60/0.30 mm 过孔、4 个宽 0.60 mm 金属化槽、无非金属化内槽。槽焊环 0.20 mm，高于指南极限 0.18 mm、低于建议 0.25 mm，需复核生产稿。部分紧邻焊盘的过孔不能保证孔内塞油，不依赖此工艺。主要接口和按键丝印为 1.00 / 0.16 mm；次要标记可能不清，装配请用位号图。
+- C5 改为 [村田 GRM31CR71E106KA12L](https://www.murata.com/-/media/webrenewal/tool/library/common-pdf/dynamic-model/component-list-d-mlcc-2506.ashx?cvid=20250805040419000000&la=ja-jp#page=37)，10 µF、25 V、X7R、1206。原 C5=22 µF，主轨和卡侧共约 52.5 µF；本版按图纸电容主轨约 30.4 µF，开卡约 40.5 µF，给 TLV62569 §8.2.2.5 的 10–47 µF 设计范围留空间。开关隔离的卡侧并不等价于紧贴输出的电容，卡、模组内部容量未计，须验证直流偏压下有效电容、稳定性、阶跃及跌落。
+
+## 防护与走线
+
+- USB 与 3.3 V TTL 各两根线使用 [UMW PESD5V0U1BA](https://www.umw-ic.com/static/pdf/ea096b4569a7723c33b147887e252158.pdf)。5 V 为反向工作电压，不是钳位电压；5 mA 击穿约 5.5–9.5 V，不能解释成 MCU 脚可耐此电压。USB 满速逻辑高约 3.3 V；每线单独对地的二极管电容 2.9 pF 典型、3.5 pF 最大（0 V，1 MHz），与[原 USB 件](https://assets.nexperia.com/documents/data-sheet/PESD5V0U1BA_BB_BL.pdf)同档。CH9101U 按手册直连，未沿用 FT 的 27 Ω 和 47 pF。连同插座、走线、器件与探头的实际负载和边沿还要实测。
+- 原 UART [PESD5V0S2BT](https://assets.nexperia.com/documents/data-sheet/PESD5V0S2BT.pdf) 也是 5 V 工作，典型 35、最大 45 pF，1 A 脉冲钳位上限 10 V。新 UMW 有较小线电容和典型 ESD 曲线，未给相同 1 A 条件的等效保证，**不可声称原浪涌能力不变**。默认只接短线 3.3 V，不作 5 V 电平转换、RS‑232 或长线工业口。
+- CAN 单独保留 [Nexperia PESD1CAN](https://assets.nexperia.com/documents/data-sheet/PESD1CAN.pdf)：24 V 工作、11 pF 典型/17 pF 最大，1 A 时钳位约 40 V，不拿 5 V 保护管替代。接收器正常共模 −2 至 +7 V；保护件未把工作范围扩大到 24 V，不能抵御直连电源。两线从 J2 到 U3 都是 9.4197 mm，宽 0.25，最紧平行段中心距 0.50，因 GH、TVS、收发器焊盘扩开，D2 处中心距 1.90；两路镜像。USB 两插向长度差 0.862 / 0.828 mm；几何不等于 90 Ω / 120 Ω 受控阻抗。查看 [走线测量](../reports/Layout-E.txt)。
+ 
+## 卡和带宽
+
+[U8 TPS22918](https://www.ti.com/lit/ds/symlink/tps22918.pdf) 由 GPIO0 驱动，R30 默认关，五个上拉都在 SD_3V3。QOD 直接接输出；1 nF 的 CT 在 3.3 V、小负载测试条件下典型上升 1.68 ms、延迟 0.59 ms。C8+C9 标称 10.1 µF，卡另计。C22 本地 10 µF，计入同一主电源面 C2+C5 约 30 µF，未达到厂商为减小跌落建议的 10:1，必须量开关瞬间的主轨和卡轨。复位时 GPIO6 内部上拉可能微量注入；核实关断后卡脚和 VDD，接管后先置 IO4–7 高阻或安全低、关内部上拉。断电 VDD 低于 0.5 V 保持至少 1 ms，重启上升 0.1–35 ms，稳压后至少等 1 ms，并在首命令前给足至少 74 个时钟。详见 [SD 协会物理规范](https://www.sdcard.org/downloads/pls/)。
+
+首选送测 [FORESEE FC5MC2008G-I 8 GB](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/9060/Industrial%20microSD%20Datasheet.pdf#page=9)，备选 FC5MC1016G-I 16 GB。该系列列 SPI 模式，但手册给出的 120/150 mA 是 3.3 V、读卡器、1 秒平均口径，不是 SPI 瞬时上限。写满、擦除、老化、插卡启动等仍要实测，未验证前不把任何型号当作已合格。
+
+WCH §5.3 列到 3 Mbaud，但不建议持续或全双工 3 Mbaud，超过 2 Mbaud 建议采用高速桥。此板不接硬件流控。先按 2 Mbaud、8N1 验收，理论单向 200 kB/s；UART 115200 全载 11.52 kB/s、经典 CAN 每秒 2,000 帧 × 24 字节记录约 48 kB/s。含元数据限制实时流 75 kB/s，另取封存日志 60 kB/s，共 135 kB/s。先保证本地记录，必要时预览分频、限制下载；不能承诺任意满载下全量镜像加下载。实时查看、封存文件下载、校验和无线服务均依赖后续软件。

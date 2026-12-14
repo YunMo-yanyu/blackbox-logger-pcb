@@ -1,4 +1,4 @@
-"""Explicitly placed and hand-routed. Run from the project root with /usr/bin/python3."""
+"""Placed and routed by explicit geometries; auxiliary nets use reviewed path searches. Run from the project root with /usr/bin/python3."""
 from design import *
 import pcbnew as k
 import os,math,collections,json
@@ -12,7 +12,8 @@ def line(a,b,layer=k.Edge_Cuts,w=.05):
 def label(s,x,y,h=.75,back=False,rot=0):
     t=k.PCB_TEXT(B); t.SetText(s); t.SetLayer(k.B_SilkS if back else k.F_SilkS)
     t.SetTextSize(k.VECTOR2I(MM(h*.89),MM(h)));t.SetTextThickness(MM(max(.115,h*.16)));t.SetTextAngleDegrees(rot);t.SetPosition(pt(x,y));t.SetMirrored(back);B.Add(t)
-for a,b in zip([(0,0),(W,0),(W,H),(0,H)],[(W,0),(W,H),(0,H),(0,0)]):line(a,b)
+outline=[(0,0),(W,0),(W,13.15),(48.85,14.20),(48.85,27.45),(W,28.50),(W,H),(0,H),(0,0)]
+for a,b in zip(outline,outline[1:]):line(a,b)
 N={};pads={};nets={};fps={}
 def net(n):
     if n not in N:
@@ -32,6 +33,7 @@ for ref,d in components.items():
     path=k.KIID_PATH(); path.push_back(k.KIID(sch_id));path.push_back(k.KIID(uid(ref)));f.SetPath(path)
     f.SetSheetname('');f.SetSheetfile(NAME+'.kicad_sch')
     if ref.startswith(('TP','H')):f.SetExcludedFromBOM(True);f.SetExcludedFromPosFiles(True)
+    if d.get('dnp'): f.SetDNP(True)
     B.Add(f);fps[ref]=f
     c=collections.Counter()
     for pad in f.Pads():
@@ -43,7 +45,7 @@ for ref,d in components.items():
         s=d['nets'][num]
         if s is not None:pad.SetNet(net(s))
         elif s is None:
-            pin_name={'J3.9':'CD-A','J3.10':'CD-B','J4.A8':'SBU1','J4.B8':'SBU2','U4.3':'D2+','U4.7':'D2-','U1.18':'IO0','U3.5':'Vref','U6.4':'FAULT_N'}[key]
+            pin_name=CH_NAMES[int(num)-1] if ref=='U4' else {'J3.9':'CD','J4.A8':'SBU1','J4.B8':'SBU2','U1.14':'IO19','U9.1':'NC','U3.5':'Vref','U6.4':'FAULT_N'}[key]
             pad.SetNet(net('unconnected-('+ref+'-'+pin_name+'-Pad'+num+')'))
         pads[key]=xy(pad.GetPosition());nets[key]=s
     assert set(d['nets'])=={a.GetNumber() for a in f.Pads() if a.GetNumber()}
@@ -71,6 +73,9 @@ def plane(n,layer,pri=0,pts=None,clear=.22):
     B.Add(z)
 plane(G,k.In1_Cu);plane(P,k.In2_Cu);plane(G,F);plane(G,Bk)
 exec((Path(__file__).parent/'routes.py').read_text())
+if os.getenv('BB_QUICK'):
+    k.SaveBoard(str(HW/(NAME+'.kicad_pcb')),B)
+    exit()
 B.BuildConnectivity();k.ZONE_FILLER(B).Fill(B.Zones());k.SaveBoard(str(HW/(NAME+'.kicad_pcb')),B)
 conf=json.loads(Path('/usr/share/kicad/template/kicad.kicad_pro').read_text())
 conf['meta']['filename']=NAME+'.kicad_pro'
@@ -79,3 +84,7 @@ conf['net_settings']['classes']=[dict(name='Default',clearance=.17,track_width=.
 conf['net_settings']['meta']['version']=4
 conf['sheets']=[[sch_id,'Root']]
 (HW/(NAME+'.kicad_pro')).write_text(json.dumps(conf,indent=2)+'\n')
+
+p=HW/(NAME+'.kicad_pcb')
+s=p.read_text().rstrip()
+p.write_text(s[:-1]+(ROOT/'scripts'/'rear.inc').read_text()+')\n')

@@ -1,32 +1,39 @@
-# Blackbox Rev C
+# Blackbox · Rev E
 
-一块给 UART 和经典 CAN 用的小记录板。板上有 microSD、Wi-Fi / BLE，USB-C 用来烧录，也留作有线读数。PCB 是 **49.9 × 37.5 mm**，四层。算上板边伸出的天线是 **49.9 × 43.5 mm**，装外壳记得给天线和插头留位置。
+一块记录 UART 和经典 CAN 的小板。数据写入 microSD；电脑用同一根 USB-C 线供电、烧录、看实时数据、取日志。接外部 5 V 时还可用 ESP32-C3 的 Wi-Fi / BLE。这里是硬件工程，未附固件、电脑端程序或已验证的样机。
 
-目前只有硬件。KiCad 的 ERC、DRC 和原理图对照已通过，还没打样；写卡、实时查看和日志下载要等固件和上位机。
+**首焊先留空 R13、R25。** R13 是预留的串口发送电阻，本版只收不发。R25 等 CH9101U 用 USB 配置并回读确认后再焊。成品不用跳线或切换开关。详见 [装配与首次配置](docs/Assembly.md)。
 
-![Blackbox Rev C 正面](previews/Blackbox-3D-front.png)
+丝印 **B** 是 BOOT，**RST** 是 RESET。USB 与 TF 卡座用按图绘制的外形模型；下图不是实物照。
+
+![正面](previews/Blackbox-3D-front.png)
 
 ## 接线
 
-元件面朝上，两个白色插口朝自己。针脚从左往右：
+从元件面看，两个 GH 插口朝自己。两个插口都是 JST GH 1.25 mm，侧插。
 
-| 接口 | 针脚 |
-| --- | --- |
-| J1 · GH1.25 串口 | **5V / GND / TX / RX** |
-| J2 · GH1.25 CAN | **L / H** |
+| 接口 | 从左到右 | 用法 |
+|:--|:--|:--|
+| J1 UART | 5V / GND / TX / RX | 接 MC02 P13。USB 单供电时不接第 1 脚；接地和 RX。TX 为预留。 |
+| J2 CAN | L / H | 只监听，板上不加终端；与总线用 J1.2 共地。 |
+| J4 USB-C | USB 2.0 数据线 | 电脑须接受 500 mA 配置并保持端口唤醒。充电线不能代替数据线。 |
 
-TX/RX 从记录板这端算，电平是 3.3 V TTL。接达妙 MC02 的 UART7（P13）时，按针号 1 对 1 连，先核一下手里的线束和板子版本。CAN 只监听，不发帧、不回 ACK，板上没有 120 Ω 终端。J2 没有地线，通常通过 J1 的 GND 与总线共地；USB 供电时也一样。
+GH 的 5 V 优先。USB 供电时不启用无线，要求固件据此限制负载。若仅 USB 供电，电脑挂起、撤销配置或拔线会切断主电源。切换时能否保持写卡要在样机上验证。
 
-## 供电和烧录
+![背面](previews/Blackbox-3D-back.png)
 
-- J1 接稳压 5 V，别接 12 V 或 24 V。J1 和 USB-C 可以同时插，板子优先从 J1 取电；J1 断开后自动切到已接的 USB，不用跳帽。
-- USB 单供电先用来烧录或轻载调试。要边写卡边开无线，先用 J1 供电。还没实测切换时是否会重启，正在写卡时先别拔电源。
-- 用能传数据的 USB-C 线。按住 **BOOT**，点一下 **RESET**，再松开 **BOOT**。烧完再按一次 **RESET**。电脑找不到 USB 串口时，可以用板上的 UART0 测试点恢复，见[首板调试说明](docs/Bringup.md)。
+## 文件
 
-## 改板或打样
+- [KiCad 10 工程](hardware/Blackbox.kicad_pro) · [原理图 PDF](outputs/Blackbox-Schematic.pdf) · [铜层走线图](previews/Blackbox-RevE-Copper-View.png)
+- [非阻容成本明细](outputs/BOM-Cost-No-RC.csv) · [报价与替换说明](docs/Cost.md)
+- [采购 BOM](outputs/BOM.csv) · [分阶段装配表](outputs/Assembly-Stages.csv) · [位号图](outputs/Assembly-Top.svg)
+- [仅裸板的 Gerber / 钻孔包](outputs/Blackbox-RevE-JLC-OSP-Gerber.zip) · [制板前检查](docs/JLC-Prototype.md)
+- [原理、功耗与机械尺寸](docs/Engineering.md) · [首板验收清单](docs/Bringup.md) · [封装与图案来源](docs/Libraries.md)
 
-- **改板：**用 KiCad 10 打开 [Blackbox.kicad_pro](hardware/Blackbox.kicad_pro)，本地库和工程一起放在 `hardware/`。需要跑检查和重新导出时，用 `bash scripts/check_release.sh`；它会覆盖原来的检查报告和导出件，不会重画 PCB。
-- **打样：**上传 [Gerber + 钻孔 ZIP](outputs/Blackbox-RevC-JLC-OSP-Gerber.zip)，不用传整个仓库。嘉立创按四层 FR-4、1.6 mm、绿油、无铅 OSP、5 片、不拼板、不选阻抗下单。见[下单参数](docs/JLC-Prototype.md)。
-- **焊板：**先看 [BOM](outputs/BOM.csv)、[原理图](outputs/Blackbox-Schematic.pdf)和[装配位号图](outputs/Assembly-Top.svg)。USB-C、卡座和无线模组有烙铁不容易够到的焊点，建议备热风或热台。
+板框 **49.9 × 43.5 mm**。天线向外伸 6 mm；与 Rev D 的三个固定孔位置相同，卡座和 USB‑C 位置有变。原生 USB Serial/JTAG 已改为独立 USB 转 UART0，使用 ROM 串口下载模式，不是 U 盘。
 
-更多：[铜线顶视图](previews/Blackbox-RevC-Copper-View.png) · [布板笔记](docs/Engineering.md) · [检查报告](reports/)
+## 检查记录
+
+KiCad 10.0.8 静态检查：ERC、DRC、未连接和原理图/PCB 一致性均为 0 项。详见 [交叉复核](reports/Peer.txt)、[电路与制板数据](reports/Hardware-audit.txt)、[走线几何](reports/Layout-E.txt)。在带 pcbnew Python 绑定的 KiCad 10 环境用 `bash scripts/check_release.sh` 可重新检查当前文件并导出制板数据，脚本不覆盖 KiCad 源图。
+
+这是供试制验证的候选版。单线工作、电源切换、写卡丢帧、射频和温升均未实测，没有下单。

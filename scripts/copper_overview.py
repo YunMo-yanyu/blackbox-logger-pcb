@@ -55,7 +55,7 @@ xml=f'''<svg xmlns="{ns}" viewBox="0 0 {w+6:.4f} {h+16:.4f}" width="1600" height
 <text x="3" y="4.3" fill="#eff8f5" font-family="{f}" font-size="2.55" font-weight="bold" letter-spacing=".33">BLACKBOX</text>
 <text x="3" y="6.7" fill="#93b4b6" font-family="{f}" font-size="1.2">{caption}</text>
 <text x="{w+3:.4f}" y="4.3" text-anchor="end" fill="#f0b277" font-family="{f}" font-weight="bold" font-size="1.58">REV {rev} / TOP</text>
-<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#154548" stroke="#68939a" stroke-width=".10" rx=".26"/>
+<path transform="translate({x} {y})" d="M0 0 H49.9 V13.15 L48.85 14.20 V27.45 L49.9 28.50 V43.5 H0Z" fill="#154548" stroke="#68939a" stroke-width=".10"/>
 <svg x="{x}" y="{y}" width="{w}" height="{h}" viewBox="0 0 {w} {h}" overflow="hidden">
 {''.join(layers)}{''.join(holes)}
 </svg>
@@ -63,6 +63,6 @@ xml=f'''<svg xmlns="{ns}" viewBox="0 0 {w+6:.4f} {h+16:.4f}" width="1600" height
 <circle cx="3.52" cy="{h+12.2}" r=".36" fill="#e9a365"/><text x="4.5" y="{h+12.6}">F.Cu</text>
 <circle cx="11.52" cy="{h+12.2}" r=".36" fill="#5cbfd2"/><text x="12.5" y="{h+12.6}">B.Cu (seen through)</text>
 <circle cx="30.52" cy="{h+12.2}" r=".36" fill="#ddeae6"/><text x="31.5" y="{h+12.6}">F.Silkscreen</text>
-<text x="{w+3:.4f}" y="{h+12.6}" text-anchor="end">49.9 × 37.5 mm</text>
+<text x="{w+3:.4f}" y="{h+12.6}" text-anchor="end">49.9 × 43.5 mm</text>
 </g></svg>'''
 target.write_text(xml)

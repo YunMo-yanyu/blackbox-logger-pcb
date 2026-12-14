@@ -14,7 +14,7 @@ kicad-cli pcb drc --all-track-errors --refill-zones --schematic-parity --severit
 kicad-cli sch export netlist --format kicadxml -o "$tmp/audit.xml" Blackbox.kicad_sch
 kicad-cli sch export bom --fields Reference,Value,MPN,Footprint,QUANTITY --labels References,Value,MPN,Footprint,Qty --group-by MPN,Value,Footprint --exclude-dnp -o ../outputs/BOM.csv Blackbox.kicad_sch
 kicad-cli sch export pdf -o ../outputs/Blackbox-Schematic.pdf Blackbox.kicad_sch
-kicad-cli pcb export pos --format ascii --units mm --side front -o ../outputs/Blackbox-Front.pos Blackbox.kicad_pcb
+kicad-cli pcb export pos --format ascii --units mm --side front --exclude-dnp -o ../outputs/Blackbox-Front.pos Blackbox.kicad_pcb
 kicad-cli pcb export svg --drill-shape-opt 1 --layers F.Fab,Edge.Cuts --mode-single --black-and-white --page-size-mode 2 --exclude-drawing-sheet -o ../outputs/Assembly-Top.svg Blackbox.kicad_pcb
 kicad-cli pcb export svg --layers F.Mask,F.Silkscreen,Edge.Cuts --mode-single --black-and-white --page-size-mode 2 --exclude-drawing-sheet -o ../outputs/Solder-Top.svg Blackbox.kicad_pcb
 kicad-cli pcb export gerbers --no-protel-ext --check-zones --layers F.Cu,In1.Cu,In2.Cu,B.Cu,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts -o ../outputs/prototype-fab/ Blackbox.kicad_pcb
@@ -26,9 +26,11 @@ import re
 from pathlib import Path
 p=Path('outputs/Assembly-Top.svg')
 s=p.read_text()
-s,n=re.subn(r'width="[^"]+mm" height="[^"]+mm" viewBox="[^"]+"','width="51.9mm" height="51mm" viewBox="-1 -7 51.9 51"',s,count=1)
+s,n=re.subn(r'width="[^"]+mm" height="[^"]+mm" viewBox="[^"]+"','width="51.9mm" height="57mm" viewBox="-1 -7 51.9 57"',s,count=1)
 if n!=1:raise SystemExit('Review KiCad SVG canvas before release')
 p.write_text(s)
 END
 /usr/bin/python3 scripts/audit.py "$tmp/audit.xml" | tee reports/Hardware-audit.txt
-/usr/bin/python3 scripts/layout_metrics.py | tee reports/Layout-C.txt
+/usr/bin/python3 scripts/layout_metrics.py | tee reports/Layout-E.txt
+
+/usr/bin/python3 scripts/pack_fabrication.py
