@@ -1,3 +1,15 @@
+Rev H / C1 local return. Static comparison against KiCad project-refilled board.
+PCB SHA256 4b1ba9a31ed6d131e4f461b27340a9a0353886ca4fe2833113a1a63016c7c58d
+4dc21bed7e5bf3c4250c566dba55d7b350e68e6fdbaf2c72d7b48ddde7f08d12  Blackbox-RevH/Blackbox-RevH.eprj3
+5cd2200456958559b6ffcafd9f05e5303dfa868739023797b4d2b27798f12a4b  Blackbox-RevH/pcb/Blackbox.epcb2
+79ccb9088dfa2c9cc746b7f561729403975cdfb6c4ff4decf26881ed83189f32  Blackbox-RevH/sch/Logger/Blackbox.esch2
+a7eb1566ae479168b1c0edcfaa82e48a9502db86d5ab54fae060864775f1cbd4  Blackbox-RevH/sch/Logger/Logger.ecfg
+
+Professional format validation (one informational cross-document reference per file):
+epcb2 {'error': 0, 'warning': 0, 'info': 1, 'byCode': {'REF_UNVERIFIABLE': 1}}
+esch2 {'error': 0, 'warning': 0, 'info': 1, 'byCode': {'REF_UNVERIFIABLE': 1}}
+ecfg {'error': 0, 'warning': 0, 'info': 1, 'byCode': {'REF_UNVERIFIABLE': 1}}
+
 01 board / schematic / sheet linkage OK, libraries: {'SYMBOL': 20, 'FOOTPRINT': 20, 'DEVICE': 42, 'PCB': 1, 'SCH_PAGE': 1, 'SCH': 1}
 02 SCH: 73 symbols / 170 wires / all unique pins + 25 explicitly NC. Pin positions and wire labels vs KiCad XML: 0 mismatch.
 03 PCB: All positions/angles and paired device/footprint IDs; 230 electrical pads (+7 NPTH +9 paste windows); all unique pin↔net pairs match XML.
@@ -6,7 +18,13 @@
 06 KiCad Excellon match: NPTH 7/7, all vias (KiCad .drl precision ±0.0005 mm), horizontal PTH slots 4/4. [(122.11, 93.19, 1.4, 0.6), (122.11, 101.84, 1.4, 0.6), (126.29, 93.19, 1.7, 0.6), (126.29, 101.84, 1.7, 0.6)]
 Rear silk blocks 7487
 counts electrical pins, NC and nets: 222 25 44
-F.Cu | regions before/after | 15 | 15 | delta | 7e-06 | outside | 7.2e-06 | added | 3.9e-06
-B.Cu | regions before/after | 4 | 4 | delta | 4e-06 | outside | 4.48e-06 | added | 2.97e-06
-In1.Cu | regions before/after | 1 | 1 | delta | 2e-06 | outside | 2.36e-06 | added | 1.69e-06
-In2.Cu | regions before/after | 1 | 1 | delta | 0.016801 | outside | 3.1e-06 | added | 2.01e-06
+F.Cu | regions before/after | 14 | 14 | delta | 0.545072 | outside | 7.42e-06 | added | 3.71e-06
+B.Cu | regions before/after | 4 | 4 | delta | 0.750143 | outside | 4.57e-06 | added | 2.52e-06
+In1.Cu | regions before/after | 1 | 1 | delta | 0.750141 | outside | 2.44e-06 | added | 1.23e-06
+In2.Cu | regions before/after | 1 | 1 | delta | 0.760659 | outside | 3.37e-06 | added | 1.73e-06
+
+
+Pour difference metrics are in mm^2. Allowed exclusions: NPTH drill radii
+plus 0.22055 mm and the L3 feedback pickoff clearance. Outside those
+areas there is only polygon-coordinate rounding (below 0.00002 mm^2/layer).
+This is not a native editor DRC report, manufacturer CAM review or bench test.
