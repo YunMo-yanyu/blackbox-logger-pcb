@@ -1,4 +1,12 @@
-# Rev G 设计说明
+# Rev H 设计说明
+
+### U1 左侧的去耦回路
+
+C1（100 nF）靠 U1，C2（10 µF）靠外。两只电容竖放后，地端对着 U1.1，电源端对着 U1.2。C1.2 到 U1.1 的顶层地线长 2.166 mm，C1.1 到 U1.2 的 3V3 线长 2.050 mm，均为 0.60 mm 宽。长度沿走线中心、从焊盘中心算，见[布局记录](../reports/Layout-H.txt)。
+
+这两条线中间各有一只盖油过孔，孔中心相隔 1.270 mm，分别接 L2 地和 L3 电源。地线不必通过两只过孔和内层绕回主控。C2 接地孔仍与 R20 共用，随 C2 挪位；R20 信号侧未动。顶层其余焊盘的热焊盘规则不变，便于手焊。
+
+以上是几何检查，不是纹波或噪声实测。首板还需在 C1 两端测上电及负载突变时的电压。
 
 ## 1. 信号和取舍
 
@@ -6,13 +14,13 @@
 |---|---|---|
 | 原生 USB | U1.13 GPIO19 D−、U1.14 GPIO20 D+；R15、R16 各 22 Ω。D4、D5 靠近 J4；CC1、CC2 各 5.1 kΩ 下拉 | USB 2.0 FS 设备，不是主机，无 PD。没有 USB 转串口桥，不能沿用旧版桥驱动或装配流程 |
 | ROM / 应用 | RST 控制 EN，B 拉低 GPIO0；GPIO46、45 保留弱下拉默认，IO3 不接外部驱动 | 复位时 IO0 和 IO46 都低进入联合下载。出厂 eFuse 默认通过 USB Serial/JTAG 恢复。应用改由 USB-OTG 设备栈接管同一 PHY，不能同时占用 |
-| 串口 | J1.4 → R14 → U9 SN74LVC1G17 → GPIO21；GPIO35 → R13 1 kΩ → J1.3，D6/D3 对地 | 不接正负电压 RS-232，不把 5 V 电源当逻辑高。U9 仅接收侧有掉电保护，TX 不隔离，R32 将空闲未接端下拉，应用需等到空闲高，避免把断线当成连续 BREAK |
+| 串口 | J1.4 → R14 → U9 UMW SN74LVC1G17 → GPIO21；GPIO35 → R13 1 kΩ → J1.3，D6/D3 对地 | 不接正负电压 RS-232，不把 5 V 电源当逻辑高。U9 仅接收侧有掉电保护，TX 不隔离，R32 将空闲未接端下拉，应用需等到空闲高，避免把断线当成连续 BREAK |
 | 经典 CAN | J2.1=L，J2.2=H。D2 PESD1CAN，U3 SN65HVD230 的 D 接 GPIO48、Rs 接 GPIO36、R 到 GPIO47 | 固件设 LISTEN_ONLY，不加端接。不得替换成待机关闭接收器的型号。位速率、负载和支线实际验证 |
 | microSD | SPI：IO9 MISO、IO10 SCK 经 R5 22 Ω、IO11 MOSI、IO12 CS；IO7 使能卡电，CD 未用 | 经 GPIO matrix 映射，不是默认 FSPI 引脚顺序。卡未上电先把总线设低或高阻。R6–R10 全回卡侧电源 |
 | 电源控制 | IO4 监视原始 VBUS，IO38 USB_GRANT 允许两路合流 | 没有独立 GH 有效指示，VBUS 存在时默认限制无线；不能从 USB_GRANT 推测实际供电来源 |
 | 测试点 | TP1 GND，TP2 3V3，TP3/4 UART0 TX/RX，TP5 GH，TP6 合流 VIN，TP7 VBUS | 只作测量，不给测试点注电。UART0 不复用被记录串口 |
 
-[乐鑫模组手册 §§3、4、6、8、9](https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf) · [启动选择](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/advanced-topics/boot-mode-selection.html) · [硬件设计检查](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html) · [SN65HVD230 §10.4](https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf) · [SN74LVC1G17](https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf)
+[乐鑫模组手册 §§3、4、6、8、9](https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf) · [启动选择](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/advanced-topics/boot-mode-selection.html) · [硬件设计检查](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html) · [SN65HVD230 §10.4](https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf) · [U9 的 3.3 V CMOS 接口条件与备选](Sourcing.md)
 
 复位行为、收发边界和电感选型见 [接口说明](Interfaces.md)。
 

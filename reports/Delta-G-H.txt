@@ -1,0 +1,18 @@
+Blackbox Rev H / local C1 return update and sourcing
+Baseline 20f178e1a67e61f0b0770c696b3afc4f7faaf81d
+G PCB SHA256 d2b35882377b6c80f019ddec8ff02446fda6a3dcd1d0cf4c38aba25f241bfc94
+H PCB SHA256 4b1ba9a31ed6d131e4f461b27340a9a0353886ca4fe2833113a1a63016c7c58d
+PASS: C1 and C2 pose changes only. Other footprints unchanged after normalizing U9 purchasing metadata.
+PASS: unchanged board outline, labels, rear artwork and zone rules including thermal relief. Saved fills refreshed using project clearances.
+Local records removed [(('+3V3', 'segment'), 7), (('+3V3', 'via'), 1), (('GND', 'segment'), 5), (('GND', 'via'), 1)]
+Local records added [(('+3V3', 'segment'), 5), (('+3V3', 'via'), 1), (('GND', 'segment'), 8), (('GND', 'via'), 2)]
+PASS: no signal changes; all modified trace points and via centers on GND or +3V3 at X=8..14.1, Y=1.2..3.2 mm (NW origin).
+PASS: schematic bytes normalized only for revision, U9 legend, U9 ordering code and URL.
+PASS: KiCad project settings, symbols, and artwork source identical.
+PASS: all 63 fitted, U9 only BOM delta. On-hand J1, J2, J3 are fitted.
+PASS: placement rows changed for C1, C2 only. For Gerber area comparison see Fab-Delta-G-H.txt.
+SMA screening only: apply MDD SS14 recommended rectangular land 1.68 across x 1.52 along, 3.93 pitch, at existing D1/D7 rotations. These are NOT the issued lands.
+D1 to GND via center (21.350, 36.900): 0.154 mm. To drill edge: 0.004, to copper annulus: -0.146 mm. Negative = overlap.
+D7 to /VIN via center (5.640, 12.020): 0.035 mm. To drill edge: -0.115, to copper annulus: -0.265 mm. Negative = overlap.
+Disposition: keep Diodes B140HW-7 SOD-123 x2; never fit SMA to these positions.
+No physical bench test or supplier approval implied.

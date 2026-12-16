@@ -1,0 +1,15 @@
+Gerber comparison against Rev G 20f178e. Origin NW, units mm and mm^2.
+Polarity-aware XOR after curve polygonization; independent of graphic ordering.
+Changed region for C1, C2 and local returns: x=7.2..15.2, y=0..5.
+Blackbox-B_Cu.gbr: XOR 0.88879316; outside 0.00000667
+Blackbox-B_Mask.gbr identical except export time
+Blackbox-B_Silkscreen.gbr identical except export time
+Blackbox-Edge_Cuts.gbr identical except export time
+Blackbox-F_Cu.gbr: XOR 4.94905535; outside 0.00000868
+Blackbox-F_Mask.gbr: XOR 2.65496821; outside 0.00000002
+Blackbox-F_Silkscreen.gbr: XOR 0.44741910; outside 0.00000076
+Blackbox-In1_Cu.gbr: XOR 0.88768535; outside 0.00000005
+Blackbox-In2_Cu.gbr: XOR 1.71998692; outside 0.00000015
+NPTH: unchanged.
+PTH: removed ['X129.37Y-83.04', 'X132.82Y-82.41'] added ['X129.08Y-81.965', 'X132.885Y-81.49', 'X132.885Y-82.76']
+PASS: no changed geometry outside the local window above the numeric tolerance.

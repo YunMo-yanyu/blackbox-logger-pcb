@@ -1,7 +1,7 @@
-BLACKBOX  /  Rev G     Design verification  •  no physical test
+BLACKBOX  /  Rev H     Design verification  •  no physical test
 
-PCB SHA256: d2b35882377b6c80f019ddec8ff02446fda6a3dcd1d0cf4c38aba25f241bfc94
-SCH SHA256: 2f589c80147b2aaafed71aac0a0db0576d4b0415fcd3334de93ae16657f63ac1
+PCB SHA256: 4b1ba9a31ed6d131e4f461b27340a9a0353886ca4fe2833113a1a63016c7c58d
+SCH SHA256: 1c0ef33c8a5d7effdd47e42e7fc56f91cf062930ea55353446084444d6ab39a5
 
 PASS  222 unique ref/pin assignments agree with schematic, including NC and MP/SH
 PASS  Duplicate numbered electrical pads and shell connections also agree
@@ -50,6 +50,9 @@ PASS  Sunlord SWPA4018S: rectangular Cu 1.10 x 3.70 mm; pitch 3.00, inner gap 1.
 PASS  Buck feedback orientation, output cap and ground
 PASS  TX: J1.3 D3.2 R13.1
 PASS  RX: J1.4 D6.2 R14.1
+PASS  U9: vendor-specific DBVR ordering code and UMW reference
+PASS  U9 physical 1 NC / 2 A / 3 GND / 4 Y / 5 VCC
+PASS  U9 land 1.325 by 0.600 mm; pitch 0.950 and row separation 2.275 mm
 PASS  LOG_TX: R13.2 U1.28
 PASS  UART_IN: R14.2 U9.2 R32.1
 PASS  LOG_RX: U9.4 U1.23
@@ -101,19 +104,19 @@ PASS  SW F.Cu only / no vias / segment sum 3.31 mm (incl. branches)
 PASS  U6.1 to C14.1, pad centers: 1.67 mm
 PASS  U8.1 to C22.1, pad centers: 1.89 mm
 PASS  U9.5 to C24.1, pad centers: 1.99 mm
-PASS  U1.2 to C1.1, pad centers: 2.16 mm
+PASS  U1.2 to C1.1, pad centers: 2.05 mm
 PASS  U2.4 to C4.1, pad centers: 1.75 mm
 PASS  U3.3 to C7.1, pad centers: 2.27 mm
 PASS  J3.4 to C8.1, pad centers: 2.38 mm
 PASS  U1.18 to R5.1, pad centers: 3.94 mm
 PASS  Via copper to front pad bounding-box gap >= 0.100 mm (all board vias)
-INFO  Routed vias 134; thinnest track 0.20 mm; track segments 462
+INFO  Routed vias 135; thinnest track 0.20 mm; track segments 463
 PASS  BOM: 63 fitted components, all with MPN (test pads and NPTH not purchased)
 PASS  BOM references and MPN match fitted board parts
 PASS  Assembly coordinates match PCB (mm, x-120 / -y-80 gives local NW datum)
 PASS  9 X2 Gerbers (4 copper, 2 silk, 2 mask, 1 outline); function metadata and end markers present
 PASS  Separate plated and non-plated Excellon files
-PASS  All 134 round PTH are vias, 0.60/0.30 mm; no drilled EPAD
+PASS  All 135 round PTH are vias, 0.60/0.30 mm; no drilled EPAD
 PASS  J4 plated slots (G85): 2 x 0.60 by 1.40 and 2 x 0.60 by 1.70 mm
 PASS  Non-plated: two 0.60 mm USB, two 1.00 mm TF locating holes, three 2.20 mm mount holes; no non-plated slots
 PASS  Minimum drill-edge distance via-via: 0.484 mm
@@ -140,17 +143,17 @@ PASS  J4: footprint origin (2.66, 17.515) from NW board corner
       Blackbox-F_Silkscreen.gbr : Legend,Top
       Blackbox-In1_Cu.gbr : Copper,L2,Inr
       Blackbox-In2_Cu.gbr : Copper,L3,Inr
-      1c5f341f2d677a796f69ced7eeb41a9e9af4f97e12e04e44db5836e4182ed8d5  Blackbox-B_Cu.gbr
-      21efac190d58332fb52a140a9129852e6fdc6e9f318bbfd38d04a88e6f276695  Blackbox-B_Mask.gbr
-      2d99f1f5bd245fddd74966853c5073441b48aba16b2bbda201342f2d92174290  Blackbox-B_Silkscreen.gbr
-      392e921f18acbf5e41df0a9493fbe79d4d98f971f677e41eb463a93f027db895  Blackbox-Edge_Cuts.gbr
-      3176aa2a27632ea2570a0285d98332700403ee2a3c149c2b48d88c7a9acee232  Blackbox-F_Cu.gbr
-      8a3d6ea7a7a8ea89e0030099601b0f03c2560e5391894486d8b90ec3a2745803  Blackbox-F_Mask.gbr
-      617b12f55eba2e226925ef8fd52e6d4c7c2909f7190db5a86f7e5071cfb80f1e  Blackbox-F_Silkscreen.gbr
-      b5d23d059e397fc9e4cf5430bdf151453897cbc3907c2062c614bba3bea14c34  Blackbox-In1_Cu.gbr
-      e0c9c6d7b7500c4d78eb51c0ba072b7aa099e17f182ba754ef2cd7c5499c7415  Blackbox-In2_Cu.gbr
-      813d30dec5617b256c9e3e6370c6a6444b6829a1a80f32780348fb26f9682fde  Blackbox-NPTH.drl
-      4d8bb78ce69d44a1bd39c1094876dd6a99b48d85289ddb1f0ae842d7655ac94a  Blackbox-PTH.drl
-      6fd99dd9b04425e0546ebc97371bbf8abc3b4c480d0a6fce0bfa50509ff00976  Blackbox-job.gbrjob
+      e8133bb25c619a58b9fe04365cabc2a15103d6d9123a145f71f0d0202313ad59  Blackbox-B_Cu.gbr
+      45e7a53f3f7b30d8ca45f02987c2ed684aa4e2751b2758380e2472f8907cc621  Blackbox-B_Mask.gbr
+      67b3ec3638656c69be0ff79247e212e2924d272e53b69dcccf9246547136b3d9  Blackbox-B_Silkscreen.gbr
+      b8081b9cd47aad71e3908ec03ca6e48d93f55e52cbeb7b71f78579b9fb148c4d  Blackbox-Edge_Cuts.gbr
+      0f97c7b6b9c037912eade7f4ffc049254102b7189dcb305f86a5a0c3010f7495  Blackbox-F_Cu.gbr
+      6be9bfbd1d162e783ddfb9b469c52890e8ac71fb08f51eefcd74b72d3b0d2072  Blackbox-F_Mask.gbr
+      52edf8c0d0d3f6ba7d187f692226fe380ed4c4f352f1f8b842c4952c99da0a19  Blackbox-F_Silkscreen.gbr
+      0f93e685cb3dc74303a7ae6efa0165757f1b607aed257cfd892fc0bb67bb0229  Blackbox-In1_Cu.gbr
+      e8b52fb753f3eec957b2638e2d027b5c98066dacd7f0bb6f185e065995596417  Blackbox-In2_Cu.gbr
+      52d78c3f5816584869aa0230b4fb4337ea93f69c6489835e69a368e6b714f421  Blackbox-NPTH.drl
+      fb2cd0ca0e7d0895fcceda0bd8dee2f135b8df23d50a5c72441c21ff9922f522  Blackbox-PTH.drl
+      78073cff72bc3b877f29d3ecc4e3020812b7a9990db37d8b433f027401ee2091  Blackbox-job.gbrjob
 
 Not a substitute for supplier CAM/DFM, assembly, SI/PI, RF, EMC or full-load bench tests.

@@ -17,7 +17,7 @@ def at(obj):return tuple(round(x-y,5) for x,y in zip(k.ToMM(obj.GetPosition()),(
 def netpins(name):return {s for s,p in pads.items() if n(s)==name}
 def test(name,expected):check(netpins(name)==set(expected.split()),name+': '+expected)
 def near(a,b):return math.dist(at(pads[a]),at(pads[b]))
-print('BLACKBOX  /  Rev G     Design verification  •  no physical test\n')
+print('BLACKBOX  /  Rev H     Design verification  •  no physical test\n')
 print('PCB SHA256: '+hashlib.sha256(pcb.read_bytes()).hexdigest())
 print('SCH SHA256: '+hashlib.sha256(pcb.with_suffix('.kicad_sch').read_bytes()).hexdigest())
 print()
@@ -69,6 +69,9 @@ check(str(fps['L1'].GetFPID().GetLibItemName())=='L_Sunlord_SWPA4018S' and str(f
 check(all(tuple(round(a,4) for a in k.ToMM(pads[j].GetSize()))==(1.1,3.7) and pads[j].GetShape()==k.PAD_SHAPE_RECT for j in ('L1.1','L1.2')) and round(near('L1.1','L1.2'),4)==3.0 and at(pads['L1.1'])==(22.05,24.10) and at(pads['L1.2'])==(19.05,24.10),'Sunlord SWPA4018S: rectangular Cu 1.10 x 3.70 mm; pitch 3.00, inner gap 1.90; SW center unchanged')
 check(n('L1.2')==n('R11.1')==n('C6.1')==n('C5.1')=='+3V3' and n('R12.2')==n('U2.2')=='GND','Buck feedback orientation, output cap and ground')
 test('TX','J1.3 D3.2 R13.1');test('RX','J1.4 D6.2 R14.1')
+check(str(fps['U9'].GetField('MPN').GetText())=='UMW SN74LVC1G17DBVR' and 'www.umw-ic.com' in str(fps['U9'].GetField('Datasheet').GetText()),'U9: vendor-specific DBVR ordering code and UMW reference')
+check(n('U9.1').startswith('unconnected-') and n('U9.2')=='UART_IN' and n('U9.3')=='GND' and n('U9.4')=='LOG_RX' and n('U9.5')=='+3V3','U9 physical 1 NC / 2 A / 3 GND / 4 Y / 5 VCC')
+check(all(tuple(k.ToMM(pads['U9.'+str(i)].GetSize()))==(1.325,.6) for i in range(1,6)) and round(near('U9.1','U9.2'),4)==.95 and round(near('U9.1','U9.5'),4)==2.275,'U9 land 1.325 by 0.600 mm; pitch 0.950 and row separation 2.275 mm')
 test('LOG_TX','R13.2 U1.28');test('UART_IN','R14.2 U9.2 R32.1');test('LOG_RX','U9.4 U1.23')
 test('CAN_RX','U3.4 U1.24');test('CAN_L','J2.1 D2.1 U3.6');test('CAN_H','J2.2 D2.2 U3.7')
 test('CAN_TX','U1.25 U3.1 R24.2')

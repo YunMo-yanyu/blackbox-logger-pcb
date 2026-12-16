@@ -1,4 +1,4 @@
-"""Rev G copper path measurements; excludes devices and flight time."""
+"""Rev H copper path measurements; excludes devices and flight time."""
 from pathlib import Path
 from math import dist,hypot,ceil
 import hashlib,sys,collections,heapq
@@ -9,7 +9,7 @@ def point(p):return tuple(round(x-y,5) for x,y in zip(k.ToMM(p),(120,80)))
 def vec(x,y):return k.VECTOR2I(round((x+120)*1e6),round((y+80)*1e6))
 def at(p):return point(p.GetPosition())
 pads={f.GetReference()+'.'+p.GetNumber():at(p) for f in fp.values() for p in f.Pads() if p.GetNumber()}
-rev='G'
+rev='H'
 def name(e):return e.GetNetname().removeprefix('/')
 vias=[e for e in b.GetTracks() if isinstance(e,k.PCB_VIA)]
 tracks=[e for e in b.GetTracks() if not isinstance(e,k.PCB_VIA)]
@@ -57,11 +57,22 @@ print('Center spacing at clamp signal pads: %.3f'%pairs_dist('D4.2','D5.2'))
 for pad in ['D4.1','D5.1']:
     near=sorted(dist(at(v),pads[pad]) for v in vias if name(v)=='GND')
     print(f'{pad} ground pad to nearest GND via: {near[0]:.3f}; vias <=0.90: {sum(d<=.901 for d in near)}')
-    if rev=='G' and near[0]>.91:raise ValueError('Each USB clamp needs a near GND via')
+    if rev=='H' and near[0]>.91:raise ValueError('Each USB clamp needs a near GND via')
 print('SW switch-node track length %.3f; segments %d'%(path('SW','U2.3','L1.1'),len(selected('SW'))))
 for l,r in [('U2.4','C4.1'),('L1.2','C5.1'),('U3.3','C7.1'),('J3.4','C8.1'),('U1.2','C1.1'),('U8.1','C22.1'),('U9.5','C24.1')]:
     print('%s to %s direct pad-center distance: %.3f'%(l,r,pairs_dist(l,r)))
 print('U1 power pad track widths:',sorted(k.ToMM(t.GetWidth()) for t in selected('+3V3') if pads['U1.2'] in seg(t)))
+# Explicit F.Cu copper, not an inference from a zone or from via spacing.
+for net,src,dst,pt,lim in [('GND','C1.2','U1.1',(12.885,1.49),2.18),
+                           ('+3V3','C1.1','U1.2',(12.885,2.76),2.06)]:
+    length=path(net,src,dst)
+    assert length < lim and any(at(v)==pt and name(v)==net for v in vias)
+    rails=[t for t in selected(net) if min(x for x,y in seg(t))>=12.0 and
+           max(x for x,y in seg(t))<=14.05 and max(y for x,y in seg(t))<=2.76]
+    assert rails and all(k.ToMM(t.GetWidth())==.60 for t in rails)
+    assert abs(sum(dist(*seg(t)) for t in rails)-length)<1e-6
+    print(f'{src} to {dst} on F.Cu: {length:.3f} mm centerline, width 0.60; via {pt}, {dist(pt,pads[src]):.3f} mm from {src} center.')
+print('Local GND and 3V3 via spacing: 1.270 mm. No inner-layer transition required for the direct C1 to U1 loop.')
 grounds=next(z for z in b.Zones() if z.GetLayer()==k.In1_Cu and not z.GetIsRuleArea())
 g=grounds.GetFilledPolysList(k.In1_Cu)
 # Include both physical edges, and the area directly alongside each USB trace.
@@ -76,7 +87,7 @@ for e in tracks:
             samples+=1
             if not g.Contains(vec(x,y)):miss.append((name(e),x,y))
 print(f'USB, card and CAN L2 copper: {samples} samples at center and +/-0.10, +/-0.20 lateral offsets; {len(miss)} misses.')
-if rev=='G':
+if rev=='H':
     if miss:print(miss[:5],miss[-5:])
     if miss or max(skews)>=1.0 or len(selected('SW'))!=1:raise ValueError('Review USB reference/length or power geometry')
     power=next(z for z in b.Zones() if z.GetLayer()==k.In2_Cu and not z.GetIsRuleArea())
@@ -85,4 +96,4 @@ if rev=='G':
     if plane.Contains(vec(*sense)) or not plane.Contains(vec(*tap)):raise ValueError('Check FB pickoff keepout')
     if not all(any(at(v)==p and name(v)=='+3V3' for v in vias) for p in [sense,tap]):raise ValueError('Missing sense vias')
     print('Sense-side via isolated from L3 pour; C5-side tap connected to L3. B.Cu dedicated route: %.3f'%path('+3V3',tap,sense,k.B_Cu))
-    print('PASS  Rev G geometry limits. Confirm stackup, ESD and full-speed operation on hardware.')
+    print('PASS  Rev H geometry limits. Confirm stackup, ESD and full-speed operation on hardware.')
