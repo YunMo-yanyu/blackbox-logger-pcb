@@ -1,0 +1,72 @@
+{
+  "name": "Blackbox-RevH",
+  "owner_uuid": "",
+  "creator_uuid": "",
+  "created_at": "2026-12-14 14:40:00",
+  "updated_at": "2026-12-14 14:40:00",
+  "modifier_uuid": "",
+  "content": "",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "",
+  "branch_uuid": "",
+  "pcb_count": 1,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "a3b317f6fc584eac": {
+        "uuid": "a3b317f6fc584eac",
+        "title": "Rev H",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "7113ff1de1a0d55f": {
+        "uuid": "7113ff1de1a0d55f",
+        "name": "Logger",
+        "board": "a3b317f6fc584eac",
+        "source": "",
+        "version": "1797219600000",
+        "updateTime": 1797219600000
+      }
+    },
+    "sheets": {
+      "e6115aeccf3f15d6": {
+        "uuid": "e6115aeccf3f15d6",
+        "title": "Blackbox",
+        "schematic_uuid": "7113ff1de1a0d55f",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797219600000",
+        "updateTime": 1797219600000
+      }
+    },
+    "pcbs": {
+      "175f305587d7e672": {
+        "uuid": "175f305587d7e672",
+        "title": "Blackbox",
+        "board": "a3b317f6fc584eac",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1797219600000",
+        "updateTime": 1797219600000
+      }
+    },
+    "panels": {},
+    "blockSymbols": {},
+    "owner": {
+      "uuid": ""
+    },
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "",
+    "settings": {}
+  }
+}

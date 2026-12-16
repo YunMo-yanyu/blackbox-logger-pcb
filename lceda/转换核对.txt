@@ -1,0 +1,12 @@
+01 board / schematic / sheet linkage OK, libraries: {'SYMBOL': 20, 'FOOTPRINT': 20, 'DEVICE': 42, 'PCB': 1, 'SCH_PAGE': 1, 'SCH': 1}
+02 SCH: 73 symbols / 170 wires / all unique pins + 25 explicitly NC. Pin positions and wire labels vs KiCad XML: 0 mismatch.
+03 PCB: All positions/angles and paired device/footprint IDs; 230 electrical pads (+7 NPTH +9 paste windows); all unique pin↔net pairs match XML.
+04 All tracks and vias including side, net, both endpoints, width, hole/OD and centers: exact at 1 nm.
+05 Board: all source edges coincide. 1848.750000 mm²
+06 KiCad Excellon match: NPTH 7/7, all vias (KiCad .drl precision ±0.0005 mm), horizontal PTH slots 4/4. [(122.11, 93.19, 1.4, 0.6), (122.11, 101.84, 1.4, 0.6), (126.29, 93.19, 1.7, 0.6), (126.29, 101.84, 1.7, 0.6)]
+Rear silk blocks 7487
+counts electrical pins, NC and nets: 222 25 44
+F.Cu | regions before/after | 15 | 15 | delta | 7e-06 | outside | 7.2e-06 | added | 3.9e-06
+B.Cu | regions before/after | 4 | 4 | delta | 4e-06 | outside | 4.48e-06 | added | 2.97e-06
+In1.Cu | regions before/after | 1 | 1 | delta | 2e-06 | outside | 2.36e-06 | added | 1.69e-06
+In2.Cu | regions before/after | 1 | 1 | delta | 0.016801 | outside | 3.1e-06 | added | 2.01e-06
