@@ -9,7 +9,7 @@ def child(x,k):return children(x,k)[0]
 @functools.lru_cache(maxsize=None)
 def shape(f):
     return cq.importers.importStep(str(f)).val()
-print('Blackbox Rev G / simplified STEP envelopes, component-to-component only')
+print('Blackbox Rev H / simplified STEP envelopes, component-to-component only')
 print('SHA256 PCB',hashlib.sha256(board.read_bytes()).hexdigest())
 aa={};boxes={}
 for fp in children(sx.loads(board.read_text()),'footprint'):

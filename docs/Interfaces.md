@@ -1,4 +1,4 @@
-# Rev G｜接口、启动与物料
+# Rev H｜接口、启动与物料
 
 ## 串口
 
@@ -20,7 +20,7 @@
 - **默认采集**：让 D 先稳定在隐性，TWAI 先初始化为 `TWAI_MODE_LISTEN_ONLY`，再将 Rs 拉低至正常工作。固件不发送业务帧并不足够：正常模式仍可能发 ACK 和错误帧。No Ack 只是改变发送成功判据，不能代替 Listen Only。只有经明确选择的独立测试流程才可改为正常收发。初始化失败、复位恢复和重新连接后不应自行续发。硬件本身不能阻止错误程序驱动总线。
 - **挂起**：固件须停用发送、处理存储、将 Rs 置高并停用高负载。应用恢复时重新建立默认只听。TI 给出的典型/最大空载工作电流为 10/17 mA，待机为 370/600 µA；这不是整机挂起电流证明。Rs 正常拉低时按芯片 450 µA 加 3.6 V / 9.9 kΩ 算，GPIO36 需吸收约 0.814 mA；验收时确认低于 1 V，待机高于 0.75×VCC，D 电平符合 0.8/2 V 门限。接入实际终端时，显性驱动及 R24 还会耗电；不可把空载电流当总上限。
 
-[乐鑫 S3 芯片手册 §§2、3](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf#page=18) · [复位状态表](https://www.espressif.com/sites/default/files/documentation/esp32-s3_technical_reference_manual_en.pdf#page=493) · [模组管脚](https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf#page=11) · [U9 TI](https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf) · [U3 TI §§8、10、13](https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf) · [ESP-IDF TWAI 模式](https://docs.espressif.com/projects/esp-idf/en/v5.4/esp32s3/api-reference/peripherals/twai.html)
+[乐鑫 S3 芯片手册 §§2、3](https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf#page=18) · [复位状态表](https://www.espressif.com/sites/default/files/documentation/esp32-s3_technical_reference_manual_en.pdf#page=493) · [模组管脚](https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf#page=11) · [U9 主选与接线边界](Sourcing.md) · [U9 备选 TI](https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf) · [U3 TI §§8、10、13](https://www.ti.com/lit/ds/symlink/sn65hvd230.pdf) · [ESP-IDF TWAI 模式](https://docs.espressif.com/projects/esp-idf/en/v5.4/esp32s3/api-reference/peripherals/twai.html)
 
 ## L1：顺络 SWPA4018S2R2MT
 
@@ -39,8 +39,4 @@
 
 ## 采购
 
-[优信该商品](https://item.taobao.com/item.htm?id=588465544797) 需点选完整的 SWPA4018S2R2MT；多规格页面挂价不是本规格的实付价。可在同店优先核对 PDTC114ET,215、TLV62569DBVR、SN65HVD230DR、TPS2553DBVR、TPS22918DBVR。页面索引不是库存或批次确认。
-
-U1 只按 **ESP32-S3-WROOM-1-N8**（板载天线、Quad Flash、无 PSRAM）采购。不能用 N8R8 等占用 GPIO35/36 的八线存储版本。U9 要 **TI SN74LVC1G17DBVR**；同名 UMW 并非同料。无同厂同后缀可分单，不按相同封装或相似名字直接替代。以逐件装配表为准。
-
-J3 的讯普 TF-115-BCP9 已有同料，采购可跳过；BOM 仍实装一只，焊盘与 Rev F 一致。优信缺货的同料可优先查立创自营，仍需核对完整型号及后缀。
+U9 首选 UMW SN74LVC1G17DBVR，可用 TI SN74LVC1G17DBVR 同焊盘替代。仅用于共地 3.3 V CMOS；输入门限、掉电边界和到货检查见[选型记录](Sourcing.md)。U1 只按 ESP32-S3-WROOM-1-N8 采购，不能用占用 GPIO35/36 的 N8R8。J1、J2、J3 已有料，仍实装。顺络 L1 按完整型号点选；见[逐项链接](../outputs/Blackbox-RevH-Buying-Guide.pdf)。

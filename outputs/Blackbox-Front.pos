@@ -1,10 +1,10 @@
-### Footprint positions - created on 2026-12-14T15:17:23 ###
+### Footprint positions - created on 2026-12-16T23:55:50 ###
 ### Printed by KiCad version 10.0.8
 ## Unit = mm, Angle = deg.
 ## Side : top
 # Ref     Val                  Package                                               PosX       PosY       Rot  Side
-C1        100nF                C_0603_1608Metric                                 131.1300   -83.0400  180.0000  top
-C2        10uF                 C_0805_2012Metric                                 131.1000   -81.2700  180.0000  top
+C1        100nF                C_0603_1608Metric                                 132.0000   -81.9850   90.0000  top
+C2        10uF                 C_0805_2012Metric                                 130.2000   -82.1600   90.0000  top
 C3        1uF                  C_0603_1608Metric                                 131.1300   -84.5900  180.0000  top
 C4        4.7uF                C_0805_2012Metric                                 140.3000  -108.6500   90.0000  top
 C5        10uF                 C_1206_3216Metric                                 137.9000  -108.9000  -90.0000  top

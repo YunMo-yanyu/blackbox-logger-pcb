@@ -20,11 +20,13 @@
 
 可选验证：`scripts/mechanical.py` 使用 CadQuery 和 sexpdata，设置 KICAD10_3DMODEL_DIR 指向 KiCad 官方 STEP 根目录后运行。所有实装模型的姿态直接取自 PCB。以 XY 外包矩形排除相距 1.20 mm 及以上的对，其余交给 OCC 计算实体间距。此法不替代量规、焊点、壳体和装插检查。
 
-本次在空目录中只复制冻结库、模型及脚本，重新生成并执行检查，见 reports/Rebuild.txt。原理图、符号库、实装 BOM 逐字节相同；KiCad 新建 PCB 对象有随机 UUID，导出顺序和时间可能变化。若需独立比较，安装 Gerbonara 和 Shapely 2 后运行 `python3 scripts/compare_rebuild.py /path/to/rebuilt-copy`。按极性合并图元，弧线多边形近似，在 1 nm 网格上比较，单层覆盖异或差异阈值 0.00001 mm²；非二进制相等或制造保证。只用已审查导出的原始 Gerber 包。
+本次在空目录中只复制冻结库、库表、模型及脚本，重新生成并执行检查，见 reports/Rebuild.txt。原理图、符号库、实装 BOM 逐字节相同；KiCad 新建 PCB 对象有随机 UUID，导出顺序和时间可能变化。若需独立比较，安装 Gerbonara 和 Shapely 2 后运行 `python3 scripts/compare_rebuild.py /path/to/rebuilt-copy`。按极性合并图元，弧线多边形近似，在 1 nm 网格上比较，单层覆盖异或差异阈值 0.00001 mm²；非二进制相等或制造保证。只用已审查导出的原始 Gerber 包。
 
 参考沿革：沿用旧版从 [OpenLog Artemis](https://github.com/sparkfun/OpenLog_Artemis) 借鉴的卡电源分域思路，保留接口旁保护。ESP32-S3 原生 USB 的引脚、阻值、检测和启动均按本版厂商资料重新确定，而不是照搬其他开发板。主工程和制板包不包含第三方固件。
 
 
-## Rev G 与 F 版对照
+## Rev H 与 G 版对照
 
-参考 [Rev F 源码 7bc98ed](https://github.com/YunMo-yanyu/blackbox-logger-pcb/tree/7bc98ed23c8a0f4328cb1234fc1749ff6e9b560f)。工程根目录运行 `/usr/bin/python3 scripts/verify_delta.py /path/to/RevF`，传入含 hardware 和 scripts 的旧版目录；见 reports/Delta-F-G.txt。比较的是元件原点、层别、方向、焊盘网络、显式走线与过孔，不声称覆铜边界逐像素相同。背面装饰沿用原有图元，未改变原素材权利。新增 L1 本地简化 STEP 为 4.00 × 4.00 × 1.80 mm 包络，按[顺络图纸](Interfaces.md)绘制。
+基线是 [Rev G 源码 20f178e](https://github.com/YunMo-yanyu/blackbox-logger-pcb/tree/20f178e1a67e61f0b0770c696b3afc4f7faaf81d)。在本工程根目录运行 `/usr/bin/python3 scripts/verify_delta.py /path/to/RevG`，传入含 hardware、scripts 和 outputs 的旧版完整目录。结果见 [Delta-G-H](../reports/Delta-G-H.txt)。除了 U9 订货信息，C1、C2 的位置、方向和局部走线有变化。用与独立复建相同的 Python 环境运行 `python3 scripts/compare_fab.py /path/to/RevG` 可重算[制板几何差异](../reports/Fab-Delta-G-H.txt)。正反面、铜层与采购定位图均取自工程；3D 通用外观不代表器件实物标记。L1 简化 STEP 仍为 4.00 × 4.00 × 1.80 mm 包络，按[顺络图纸](Interfaces.md)绘制。
+
+若仅需重绘采购清单，运行 `python3 scripts/buying_guide.py`，需要 Inkscape、Noto Sans CJK SC 字体、FontTools、ReportLab 和 pypdf。位号数量来自逐件装配表。店铺链接为人工复核的采购线索，不随库存自动更新。

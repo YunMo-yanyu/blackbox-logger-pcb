@@ -1,4 +1,4 @@
-"""Regenerate the Rev G change map from the checked PCB. No device renders or schematic artwork are embedded."""
+"""Regenerate the Rev H change map from the checked PCB. No device renders or schematic artwork are embedded."""
 from pathlib import Path
 import pcbnew as k, math,hashlib
 from html import escape
@@ -25,12 +25,12 @@ def p(v):
  x,y=k.ToMM(v);return pt(x-120,y-80)
 def net(t):return t.GetNetname().removeprefix('/')
 violet='#d4a3ff';gold='#ffd15c';aqua='#6ae7cd'
-colors={'CAN_TX':gold,'LOG_TX':violet,'TX':violet,'CAN_STB':aqua}
+colors={'RX':aqua,'UART_IN':aqua,'LOG_RX':gold}
 rect(0,0,W,H,paper)
-tx(59,61,'BLACKBOX    /    REV F  →  REV G',28,sub,True)
-tx(59,142,'串口与 CAN 均接回发送线',63,ink,True)
+tx(59,61,'BLACKBOX    /    REV G  →  REV H',28,sub,True)
+tx(59,142,'U9 选型和装配方向',63,ink,True)
 tx(1517,67,'42.5 × 43.5 mm    ·    4 层',26,sub,False,'end')
-tx(1517,142,'硬件改动图    /    未经实板验证',27,sub,True,'end')
+tx(1517,142,'装配定位图    /    未经实板验证',27,sub,True,'end')
 line(60,180,1519,180,'#b5c2bc',2)
 L.append('<g clip-path="url(#port)">')
 rect(58,220,793,993,'#19383e')
@@ -53,43 +53,50 @@ for f in b.GetFootprints():
   x,y=p(pad.GetPosition());w,h=k.ToMM(pad.GetSize())
   if round(pad.GetOrientationDegrees()/90)%2:w,h=h,w
   w*=scale;h*=scale;c=colors.get(net(pad),'#698285')
-  if ref in ('R24','R25'):c=gold if ref=='R24' else aqua
+  if ref=='U9' and pad.GetNumber() not in ('2','4'):c=paper
   if ref.startswith('H') or ref.startswith('TP'):circ(x,y,w/2,'#0c222b' if ref.startswith('H') else c)
   else:rect(x-w/2,y-h/2,w,h,c,3)
 for t in b.GetTracks():
  if not isinstance(t,k.PCB_VIA):continue
  x,y=p(t.GetPosition());col=colors.get(net(t),'#506f73')
  circ(x,y,scale*.3,col);circ(x,y,scale*.15,'#0c222b')
-for ref,c,dw,dh in [('R13',violet,1.7,3.25),('R24',gold,3.26,1.53),('R25',aqua,3.26,1.53)]:
- f=next(a for a in b.GetFootprints() if a.GetReference()==ref)
+def mark(ref,c,dw,dh):
+ f=b.FindFootprintByReference(ref)
  x,y=p(f.GetPosition());rect(x-scale*dw/2,y-scale*dh/2,scale*dw,scale*dh,'none',7,c,3)
-for x,y,v,c,q in [(27.38,30.67,'R13',violet,'end'),(30.35,22.67,'R24',gold,'end'),(39.15,16.43,'R25',aqua,'middle'),(27.1,15.7,'ESP32-S3',paper,'middle'),(35.3,27.75,'U3 · CAN',paper,'middle'),(22.05,40.58,'J1 · UART',paper,'middle'),(35.3,40.58,'J2 · CAN',paper,'middle')]:
- xx,yy=pt(x,y)
- L.append(f'<text x="{xx}" y="{yy}" text-anchor="{q}" font-size="24" font-weight="700" stroke="#19383e" stroke-width="6" paint-order="stroke" font-family="Noto Sans CJK SC, sans-serif" fill="{c}">{v}</text>')
-for xy,v,c,u in [((25.0,32.7),'1',violet,(26.52,32.7)),((32.03,23.06),'2',gold,(31.1,21.94)),((40.65,15.61),'3',aqua,(39.86,16.64))]:
- line(*pt(*xy),*pt(*u),c,3);center(c,pt(*xy),v)
+ return x,y
+x,y=mark('U9',gold,3.16,4.25)
+tx(x,y+9,'U9',29,paper,True,'middle')
+t=b.FindFootprintByReference('U9')
+for pad in t.Pads():
+ xx,yy=p(pad.GetPosition())
+ lab=pad.GetNumber()
+ if lab=='1':circ(xx,yy,6,ink)
+ tx(xx,yy+(52 if int(lab)<4 else -34),lab,22,paper,True,'middle')
+x,y=mark('R14',aqua,1.63,3.27)
+tx(x-40,y+8,'R14',24,paper,True,'end')
+tx(*pt(27.4,15.05),'ESP32-S3',27,paper,True,'middle')
+tx(*pt(24.1,40.9),'J1   /   RX',26,aqua,True,'middle')
+tx(*pt(35.35,40.9),'J2   /   CAN',25,paper,True,'middle')
 L.append('</g>')
-def section(top,color,idx,title,code,lines):
- center(color,(921,top),idx,23);tx(965,top+13,title,37,ink,True)
- tx(898,top+77,code,29,ink,True)
- for i,s in enumerate(lines):tx(898,top+137+47*i,s,27,sub)
-section(264,violet,'1','UART 发送','GPIO35  →  R13  →  J1 的 TX',[
- '原先不装的 1 kΩ 串联电阻现在实装。',
- '避开 GPIO14 上电时约 60 µs 的低脉冲。',
- 'RX 仍接 GPIO21，原有输入缓冲保留。'])
-line(898,555,1518,555,'#c7d0c7',2)
-section(613,gold,'2','CAN 发送','GPIO48  →  U3 的 D 脚',[
- '整段走正面，R24 把悬空时的 D 脚拉高。',
- 'CANH / CANL 到端子的线没有改动。',
- '板上不加 120 Ω 终端。'])
-line(898,905,1518,905,'#c7d0c7',2)
-section(965,aqua,'3','CAN 功耗模式','GPIO36  →  U3 的 Rs 脚',[
- '复位时 R25 上拉，预期接收器低功耗待机。',
- '正常工作拉低，USB 挂起时拉高。',
- '没有另加发送门控芯片。'])
-tx(60,1257,'元件面局部投影   ·   实线为正面，虚线为背面，已隐藏覆铜',25,sub)
+tx(900,276,'U9   /   串口接收缓冲器',37,ink,True)
+tx(900,346,'UMW  SN74LVC1G17DBVR',35,ink,True)
+tx(900,408,'认准 SOT-23-5，顶标 C17J。',29,sub)
+tx(900,461,'TI 同料号可用同一焊盘，二选一。',29,sub)
+tx(900,515,'不能买成 DCKR 或 DRYR。',29,sub)
+line(900,565,1519,565,'#b5c2bc',2)
+tx(900,632,'引脚和方向',36,ink,True)
+tx(900,697,'1   NC       2   A        3   GND',29,ink,True)
+tx(900,748,'4   Y          5   VCC',29,ink,True)
+tx(900,823,'青色：J1 的 RX 经 R14 进入 A。',28,sub)
+tx(900,877,'黄色：Y 连到主控 GPIO21。',28,sub)
+line(900,928,1519,928,'#b5c2bc',2)
+tx(900,998,'其它物料',36,ink,True)
+tx(900,1068,'D1、D7 仍用 B140HW-7。',29,sub)
+tx(900,1120,'J1、J2、J3 用手头的同型号料。',29,sub)
+tx(900,1174,'已有 TI 版 U9 也不必拆换。',29,sub)
+tx(59,1253,'顶面局部：实线为正面，虚线为背面；圆点标注 U9 的 1 脚。',24,sub)
 line(60,1283,1519,1283,'#b5c2bc',2)
-tx(59,1346,'默认只听需要固件设置 TWAI LISTEN_ONLY。硬件本身不保证总线静默。',33,ink,True)
+tx(59,1346,'本版已调整主控旁 C1、C2 的布局。63 件全部实装。',33,ink,True)
 L.append('</svg>')
-(root/'previews/Blackbox-RevG-Changes.svg').write_text('\n'.join(L))
+(root/'previews/Blackbox-RevH-Sourcing.svg').write_text('\n'.join(L))
 

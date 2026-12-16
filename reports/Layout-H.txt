@@ -1,5 +1,5 @@
-BLACKBOX Rev G  /  Geometry read back from saved PCB
-SHA256: d2b35882377b6c80f019ddec8ff02446fda6a3dcd1d0cf4c38aba25f241bfc94
+BLACKBOX Rev H  /  Geometry read back from saved PCB
+SHA256: 4b1ba9a31ed6d131e4f461b27340a9a0353886ca4fe2833113a1a63016c7c58d
 Units: mm. Not simulated or measured electrical performance.
 USB copper lengths: U1 pin center to J4 (excludes 22 ohm resistor body).
 No package, via barrel, field, connector-contact or transmission-line delay model.
@@ -20,10 +20,13 @@ U2.4 to C4.1 direct pad-center distance: 1.752
 L1.2 to C5.1 direct pad-center distance: 3.518
 U3.3 to C7.1 direct pad-center distance: 2.267
 J3.4 to C8.1 direct pad-center distance: 2.375
-U1.2 to C1.1 direct pad-center distance: 2.163
+U1.2 to C1.1 direct pad-center distance: 2.050
 U8.1 to C22.1 direct pad-center distance: 1.895
 U9.5 to C24.1 direct pad-center distance: 1.993
-U1 power pad track widths: [0.5, 0.59]
+U1 power pad track widths: [0.5, 0.6]
+C1.2 to U1.1 on F.Cu: 2.166 mm centerline, width 0.60; via (12.885, 1.49), 0.928 mm from C1.2 center.
+C1.1 to U1.2 on F.Cu: 2.050 mm centerline, width 0.60; via (12.885, 2.76), 0.885 mm from C1.1 center.
+Local GND and 3V3 via spacing: 1.270 mm. No inner-layer transition required for the direct C1 to U1 loop.
 USB, card and CAN L2 copper: 22835 samples at center and +/-0.10, +/-0.20 lateral offsets; 0 misses.
 Sense-side via isolated from L3 pour; C5-side tap connected to L3. B.Cu dedicated route: 9.528
-PASS  Rev G geometry limits. Confirm stackup, ESD and full-speed operation on hardware.
+PASS  Rev H geometry limits. Confirm stackup, ESD and full-speed operation on hardware.

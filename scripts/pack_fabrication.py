@@ -4,7 +4,7 @@ import zipfile,csv
 out=ROOT/'outputs'; fab=out/'prototype-fab'
 parts=sorted(fab.glob('*.gbr'))+sorted(fab.glob('*.drl'))
 assert len(parts)==11
-with zipfile.ZipFile(out/'Blackbox-RevG-JLC-OSP-Gerber.zip','w',zipfile.ZIP_DEFLATED) as z:
+with zipfile.ZipFile(out/'Blackbox-RevH-JLC-OSP-Gerber.zip','w',zipfile.ZIP_DEFLATED) as z:
     for item in parts:z.write(item,arcname=item.name)
 with zipfile.ZipFile(z.filename) as z:
     assert not z.testzip() and all(z.read(p.name)==p.read_bytes() for p in parts)

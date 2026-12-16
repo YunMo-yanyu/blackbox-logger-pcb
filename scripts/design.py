@@ -1,4 +1,4 @@
-"""Blackbox Rev G: component master. Dimensions in mm, angles CCW, origin NW."""
+"""Blackbox Rev H: component master. Dimensions in mm, angles CCW, origin NW."""
 from pathlib import Path
 import uuid
 ROOT=Path(__file__).resolve().parents[1]
@@ -58,11 +58,11 @@ add('L1','2.2uH','SWPA4018S2R2MT','Blackbox:L_Sunlord_SWPA4018S',(20.55, 24.1, 1
     {'1': 'SW', '2': '+3V3'},
     'L','https://www.sunlordinc.com/uploads/files/20221122/SWPA%20series%20of%20SMD%20Power%20Inductor.pdf','Sunlord SWPA4018S2R2MT / 2.2 uH +/-20%, height 1.8 max; dedicated 1.1 x 3.7 lands')
 
-add('C1','100nF','GRM188R71C104KA01D','Capacitor_SMD:C_0603_1608Metric',(11.13, 3.04, 180),
+add('C1','100nF','GRM188R71C104KA01D','Capacitor_SMD:C_0603_1608Metric',(12.00, 1.985, 90),
     {'1': '+3V3', '2': 'GND'},
     'C','','16 V X7R')
 
-add('C2','10uF','GRM21BR61A106KE19L','Capacitor_SMD:C_0805_2012Metric',(11.1, 1.27, 180),
+add('C2','10uF','GRM21BR61A106KE19L','Capacitor_SMD:C_0805_2012Metric',(10.20, 2.16, 90),
     {'1': '+3V3', '2': 'GND'},
     'C','','10 V X5R')
 
@@ -235,9 +235,9 @@ add('R30','10k','RC0603FR-0710KL','Resistor_SMD:R_0603_1608Metric',(8.05, 6.14, 
     {'1': 'SD_EN', '2': 'GND'},
     'R','','1%, 0603')
 
-add('U9','SN74LVC1G17','SN74LVC1G17DBVR','Package_TO_SOT_SMD:SOT-23-5',(34.93, 19.07, 90),
+add('U9','SN74LVC1G17','UMW SN74LVC1G17DBVR','Package_TO_SOT_SMD:SOT-23-5',(34.93, 19.07, 90),
     {'1': None, '2': 'UART_IN', '3': 'GND', '4': 'LOG_RX', '5': '+3V3'},
-    'RX_Buffer','https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf','Ioff protected input with Schmitt trigger')
+    'RX_Buffer','https://www.umw-ic.com/static/pdf/1665cf75375b4edd6148a1288b6c2adf.pdf','UMW / C17J / SOT23-5. Qualified pin-compatible option: TI SN74LVC1G17DBVR (fit one only); bench verification pending.')
 
 add('R32','100k','RC0603FR-07100KL','Resistor_SMD:R_0603_1608Metric',(30.86, 33.1, -90),
     {'1': 'UART_IN', '2': 'GND'},
